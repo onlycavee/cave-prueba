@@ -10,18 +10,22 @@
 
 /* ---------- 1. LA LISTA DE VIDEOS ----------
    Para sumar, sacar o reordenar trabajos, tocá solo esta lista.
+   - artist: el artista (se ve chiquito arriba del título)
+   - title: el nombre del tema (se ve grande)
    - id: lo que va después de "v=" en el link de YouTube
-   - role: "direction" o "vfx" (se traduce solo)
-   - year: el año. Si lo dejás en null, no se muestra. */
+   - role: qué hiciste vos. Opciones: "direction", "direction_edit" o "vfx"
+     (la traducción de cada una está en js/i18n.js, claves role.*)
+   - date: la fecha de salida, escrita año-mes-día. Si la dejás en null, no se muestra. */
 const TRABAJOS = [
-  { title: 'Pabloxo',   artist: '',          id: 'UGH3Nxazzm8', role: 'direction', year: null },
-  { title: 'Lulo',      artist: '',          id: 'JN15MiaXdDw', role: 'direction', year: null },
-  { title: 'Right Now', artist: 'Kid Bauta', id: 'OsHs_JMSTTw', role: 'direction', year: null },
-  { title: 'Mach',      artist: '',          id: 'VorlF8QOR10', role: 'vfx',       year: null }
+  { artist: 'Pabloxo',   title: 'Vos y yo',         id: 'UGH3Nxazzm8', role: 'direction',      date: '2026-10-07' },
+  { artist: 'Lulo',      title: 'En una nube',      id: 'JN15MiaXdDw', role: 'direction',      date: '2026-08-02' },
+  { artist: 'Kid Bauta', title: 'Right Now',        id: 'OsHs_JMSTTw', role: 'direction_edit', date: '2026-12-25' },
+  { artist: 'Mach',      title: 'Aunq me lo jures', id: 'VorlF8QOR10', role: 'vfx',            date: '2026-03-27' }
 ];
 
 /* ---------- 2. Referencias a partes de la página ---------- */
 const flow = document.getElementById('flow');
+const artistEl = document.getElementById('flow-artist');
 const titleEl = document.getElementById('flow-title');
 const metaEl = document.getElementById('flow-meta');
 const counterEl = document.getElementById('flow-counter');
@@ -107,17 +111,26 @@ function ubicar() {
 }
 
 /* ---------- 5. Textos debajo del carrusel ---------- */
+
+// Escribe la fecha según el idioma: "7 oct 2026" en español, "Oct 7, 2026" en inglés
+function fecha(texto) {
+  const [a, m, d] = texto.split('-').map(Number);
+  const f = new Date(a, m - 1, d);
+  return f.toLocaleDateString(i18n.lang === 'es' ? 'es-AR' : 'en-US',
+    { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '').replace(/ de /g, ' ');
+}
+
 function actualizarTextos() {
   const w = TRABAJOS[actual];
+  artistEl.textContent = w.artist;
   titleEl.textContent = w.title;
   const partes = [i18n.t('role.' + w.role)];
-  if (w.artist) partes.push(w.artist);
-  if (w.year) partes.push(w.year);
+  if (w.date) partes.push(fecha(w.date));
   metaEl.textContent = partes.join(' · ');
   counterEl.textContent = String(actual + 1).padStart(2, '0') + ' / ' + String(TRABAJOS.length).padStart(2, '0');
 
   cards.forEach(({ play }, k) => {
-    play.setAttribute('aria-label', i18n.t('works.play') + ': ' + TRABAJOS[k].title);
+    play.setAttribute('aria-label', i18n.t('works.play') + ': ' + TRABAJOS[k].artist + ', ' + TRABAJOS[k].title);
   });
 }
 
@@ -149,7 +162,7 @@ function reproducir() {
   // rel=0 muestra al final videos del mismo canal; playsinline evita pantalla completa forzada en iPhone.
   iframe.src = 'https://www.youtube-nocookie.com/embed/' + TRABAJOS[actual].id +
                '?autoplay=1&rel=0&playsinline=1&modestbranding=1';
-  iframe.title = TRABAJOS[actual].title;
+  iframe.title = TRABAJOS[actual].artist + ' · ' + TRABAJOS[actual].title;
   iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   iframe.allowFullscreen = true;
   media.appendChild(iframe);

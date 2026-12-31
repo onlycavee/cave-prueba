@@ -16,7 +16,7 @@ Web de CAVE (Only Cave · *Unauthorized imagery*). Es un sitio estático: solo H
 ## Cambios comunes
 
 - **Sumar o reordenar un video:** editá la lista `TRABAJOS` al principio de `js/main.js`.
-- **Poner el año de un video:** en esa misma lista, cambiá `year: null` por el año, por ejemplo `year: 2025`.
+- **Cambiar la fecha o el rol de un video:** en esa misma lista, `date` va como año-mes-día (por ejemplo `'2026-10-07'`) y `role` puede ser `direction`, `direction_edit` o `vfx`.
 - **Cambiar un texto:** buscalo en `js/i18n.js` y cambialo en `es` y en `en`.
 - **Cambiar un color:** en `css/style.css`, bloque `:root` del principio.
 

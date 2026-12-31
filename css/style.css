@@ -233,6 +233,7 @@ button { font: inherit; color: inherit; }
   /* sube el texto para que quede encima del final del reflejo */
   margin-top: calc(var(--card-w) * -0.35);
 }
+.flow-artist { font-size: 11px; letter-spacing: 6px; color: var(--gray); text-transform: uppercase; margin-bottom: -8px; }
 .flow-title { font-family: var(--title); font-size: 30px; letter-spacing: 3px; text-transform: uppercase; }
 .flow-meta { font-size: 11px; letter-spacing: 4px; color: var(--red); text-transform: uppercase; }
 .flow-counter { font-size: 11px; letter-spacing: 3px; color: var(--gray-dark); }
@@ -403,9 +404,10 @@ html { scroll-padding-top: 88px; }
 .js .reveal-late { transition-delay: .15s; } /* servicios entra un poquito después que la bio */
 
 /* --- Carrusel: el título y el rol cambian con un fundido --- */
-.flow-title, .flow-meta {
+.flow-artist, .flow-title, .flow-meta {
   transition: opacity .25s ease, transform .25s ease;
 }
+.flow-info.is-changing .flow-artist,
 .flow-info.is-changing .flow-title,
 .flow-info.is-changing .flow-meta {
   opacity: 0;
@@ -429,6 +431,6 @@ body.is-switching .flow-meta { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .js .header, .js .hero .eyebrow, .js .hero .logo, .js .hero .tagline { animation: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .header, .nav a::after, .flow-title, .flow-meta, .card-media img,
+  .header, .nav a::after, .flow-artist, .flow-title, .flow-meta, .card-media img,
   [data-i18n], .arrow, .play, .lang, .whatsapp { transition: none; }
 }
