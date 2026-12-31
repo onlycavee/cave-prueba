@@ -37,6 +37,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
+  <!-- Marca que JavaScript funciona. Así las animaciones de aparición solo
+       se activan si el navegador las puede terminar (si no, se ve todo igual). -->
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
@@ -69,7 +72,7 @@
     <!-- ============ TRABAJOS: carrusel tipo Cover Flow ============
          Las tarjetas NO están escritas acá: las arma js/main.js a partir
          de la lista de videos que está al principio de ese archivo. -->
-    <section id="trabajos" class="works" aria-roledescription="carrusel">
+    <section id="trabajos" class="works reveal" aria-roledescription="carrusel">
       <h2 class="sr-only" data-i18n="nav.works">Trabajos</h2>
       <div class="flow" id="flow" tabindex="0" aria-label="Trabajos" data-i18n-aria="works.aria">
         <!-- js/main.js mete las tarjetas acá -->
@@ -95,11 +98,11 @@
 
     <!-- ============ SOBRE MÍ y SERVICIOS ============ -->
     <section id="sobre" class="about">
-      <div>
+      <div class="reveal">
         <p class="label" data-i18n="about.label">Sobre mí</p>
         <p class="bio" data-i18n="about.bio">Dirijo videoclips y me encargo de la post: edición, color y VFX. Busco que cada pieza tenga una identidad visual propia, no una plantilla.</p>
       </div>
-      <div>
+      <div class="reveal reveal-late">
         <p class="label" data-i18n="services.label">Servicios</p>
         <ul class="services">
           <li data-i18n="services.direction">Dirección de videoclips</li>
@@ -111,7 +114,7 @@
     </section>
 
     <!-- ============ CONTACTO ============ -->
-    <section id="contacto" class="contact">
+    <section id="contacto" class="contact reveal">
       <p class="label" data-i18n="contact.label">Contacto</p>
       <!-- CAMBIABLE: este título lo inventamos nosotros. Si querés otro,
            cambialo acá y en js/i18n.js (clave contact.title). -->

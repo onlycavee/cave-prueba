@@ -99,8 +99,17 @@ const i18n = {
     const fromBrowser = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
     this.set(fromUrl || saved || fromBrowser);
 
+    // Al tocar el botón: los textos se apagan, cambian de idioma y vuelven
+    // a aparecer (el fundido está en css/style.css, sección 9).
     document.getElementById('lang-toggle').addEventListener('click', () => {
-      this.set(this.lang === 'es' ? 'en' : 'es');
+      const nuevo = this.lang === 'es' ? 'en' : 'es';
+      const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (sinMovimiento) { this.set(nuevo); return; }
+      document.body.classList.add('is-switching');
+      setTimeout(() => {
+        this.set(nuevo);
+        requestAnimationFrame(() => document.body.classList.remove('is-switching'));
+      }, 200);
     });
   }
 };

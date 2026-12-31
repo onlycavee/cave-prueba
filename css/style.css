@@ -342,3 +342,101 @@ button { font: inherit; color: inherit; }
 
 /* El play de las tarjetas de costado no se puede tocar (solo el del centro) */
 .card:not(.is-center) .card-play { pointer-events: none; }
+
+/* =====================================================================
+   9. TRANSICIONES
+   Todo lo que hace que la navegación se sienta fluida. Solo se mueven
+   la opacidad y la posición (transform), que es lo más liviano para el
+   celular. Las clases .is-visible, .is-scrolled, .is-active y
+   .is-changing las pone y saca js/main.js.
+   ===================================================================== */
+:root { --ease: cubic-bezier(.2, .7, .2, 1); } /* curva suave: arranca rápido y frena despacio */
+
+/* Al saltar a una sección desde el menú, deja lugar para el encabezado fijo */
+html { scroll-padding-top: 88px; }
+
+/* --- Encabezado fijo: queda arriba al bajar y se oscurece con un desenfoque --- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  max-width: none;
+  /* mantiene el contenido alineado a 1280px aunque el fondo ocupe todo el ancho */
+  padding-left: max(var(--pad), calc((100% - 1280px) / 2 + var(--pad)));
+  padding-right: max(var(--pad), calc((100% - 1280px) / 2 + var(--pad)));
+  transition: background-color .4s var(--ease), border-color .4s;
+  border-bottom: 1px solid transparent;
+}
+.header.is-scrolled {
+  background-color: rgba(11, 11, 11, .72);
+  -webkit-backdrop-filter: blur(12px);
+          backdrop-filter: blur(12px);
+  border-bottom-color: rgba(237, 234, 228, .08);
+}
+
+/* --- Menú: una línea roja que crece debajo del link (al pasar el mouse
+       y en la sección donde estás) --- */
+.nav a { position: relative; }
+.nav a::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 1px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s var(--ease);
+}
+.nav a:hover::after,
+.nav a.is-active::after { transform: scaleX(1); }
+
+/* --- Entrada del inicio: los elementos suben y aparecen uno atrás del otro --- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+.js .header         { animation: fade .8s var(--ease) both; }
+.js .hero .eyebrow  { animation: rise 1s var(--ease) .1s both; }
+.js .hero .logo     { animation: rise 1.2s var(--ease) .2s both; }
+.js .hero .tagline  { animation: rise 1s var(--ease) .9s both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- Secciones que aparecen suave cuando llegás a ellas con el scroll --- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+}
+.js .reveal.is-visible { opacity: 1; transform: none; }
+.js .reveal-late { transition-delay: .15s; } /* servicios entra un poquito después que la bio */
+
+/* --- Carrusel: el título y el rol cambian con un fundido --- */
+.flow-title, .flow-meta {
+  transition: opacity .25s ease, transform .25s ease;
+}
+.flow-info.is-changing .flow-title,
+.flow-info.is-changing .flow-meta {
+  opacity: 0;
+  transform: translateY(6px);
+}
+/* la miniatura se aclara de a poco al llegar al centro */
+.card-media img { transition: filter .6s var(--ease); }
+
+/* --- Cambio de idioma: los textos se apagan, cambian y vuelven a aparecer --- */
+[data-i18n] { transition: opacity .2s ease; }
+body.is-switching [data-i18n],
+body.is-switching .flow-meta { opacity: 0; }
+
+/* --- Botones: los cambios de color al pasar el mouse no son de golpe --- */
+.arrow, .play, .lang, .whatsapp {
+  transition: border-color .25s, background-color .25s, color .25s, transform .25s var(--ease);
+}
+.arrow:active, .play:active, .whatsapp:active { transform: scale(.96); }
+
+/* --- Si la persona pidió menos movimiento en su sistema, se apaga todo esto --- */
+@media (prefers-reduced-motion: reduce) {
+  .js .header, .js .hero .eyebrow, .js .hero .logo, .js .hero .tagline { animation: none; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .header, .nav a::after, .flow-title, .flow-meta, .card-media img,
+  [data-i18n], .arrow, .play, .lang, .whatsapp { transition: none; }
+}

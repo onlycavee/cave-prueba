@@ -122,11 +122,21 @@ function actualizarTextos() {
 }
 
 /* ---------- 6. Moverse y reproducir ---------- */
-function ir(n) {
+const flowInfo = document.querySelector('.flow-info');
+let cambioTexto = null;
+
+function ir(n, sinFundido) {
   frenarVideo();                                         // corta el video que estaba sonando
   actual = (n + TRABAJOS.length) % TRABAJOS.length;      // da la vuelta al llegar al final
   ubicar();
-  actualizarTextos();
+  if (sinFundido) { actualizarTextos(); return; }
+  // El título y el rol se apagan, cambian y vuelven a aparecer
+  flowInfo.classList.add('is-changing');
+  clearTimeout(cambioTexto);
+  cambioTexto = setTimeout(() => {
+    actualizarTextos();
+    flowInfo.classList.remove('is-changing');
+  }, 200);
 }
 
 // Mete el reproductor de YouTube en la tarjeta del centro.
@@ -192,9 +202,51 @@ document.addEventListener('keydown', (e) => {
 // Si se gira el celu o cambia el tamaño de la ventana, se reacomoda
 window.addEventListener('resize', ubicar);
 
-/* ---------- 9. Arranque ---------- */
+/* ---------- 9. Transiciones de la página ---------- */
+
+// a) Secciones que aparecen al llegar con el scroll.
+//    "IntersectionObserver" avisa cuando algo entra en la pantalla; ahí le
+//    ponemos la clase is-visible y el CSS hace el fundido. Pasa una sola vez.
+//    Si el navegador es muy viejo y no lo tiene, se muestra todo de una.
+if (!('IntersectionObserver' in window)) {
+  window.IntersectionObserver = class {
+    constructor(fn) { this.fn = fn; }
+    observe(el) { el.classList.add('is-visible'); }
+    unobserve() {}
+  };
+}
+const aparecer = new IntersectionObserver((entradas) => {
+  entradas.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('is-visible');
+      aparecer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => aparecer.observe(el));
+
+// b) El encabezado se oscurece apenas bajás un poco.
+const header = document.querySelector('.header');
+const marcarScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 20);
+window.addEventListener('scroll', marcarScroll, { passive: true }); // passive = no frena el scroll en el celu
+marcarScroll();
+
+// c) En el menú se marca la sección en la que estás.
+const linksMenu = document.querySelectorAll('.nav a[href^="#"]');
+const seccionActual = new IntersectionObserver((entradas) => {
+  entradas.forEach(e => {
+    if (!e.isIntersecting) return;
+    linksMenu.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' }); // cuenta la sección que cruza el medio de la pantalla
+['top', 'trabajos', 'sobre', 'contacto'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) seccionActual.observe(el);
+});
+
+/* ---------- 10. Arranque ---------- */
 armarTarjetas();
 i18n.onChange(actualizarTextos);   // si cambia el idioma, se traducen los textos del carrusel
 i18n.start();                      // elige idioma y traduce la página
-ir(0);
+ir(0, true);                       // el primero entra sin fundido
 document.getElementById('year').textContent = new Date().getFullYear();
