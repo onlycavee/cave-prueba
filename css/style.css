@@ -1,0 +1,344 @@
+/*
+  CAVE · estilos
+  ==============
+  Este archivo decide cómo se VE todo: colores, tipografías, tamaños,
+  espacios y cómo se acomoda en el celular.
+
+  Cómo leerlo: cada bloque empieza con un "selector" (por ejemplo .hero)
+  que dice a qué parte de index.html se aplica, y entre llaves { } van
+  las reglas de diseño.
+*/
+
+/* ---------- 1. Variables: los colores y medidas base ----------
+   Si querés cambiar un color en toda la web, cambialo solo acá. */
+:root {
+  --black: #0B0B0B;
+  --white: #EDEAE4;        /* blanco roto */
+  --red: #E10600;          /* rojo, solo para detalles */
+  --gray: #B8B4AD;         /* textos secundarios */
+  --gray-dark: #8A867F;
+  --line: rgba(237, 234, 228, 0.3);
+  --title: 'Anton', 'Arial Narrow', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --pad: 40px;             /* margen a los costados */
+  --card-w: min(560px, 72vw); /* ancho de cada video del carrusel */
+}
+
+/* En pantallas chicas (celular) achicamos el margen */
+@media (max-width: 640px) {
+  :root { --pad: 20px; --card-w: 80vw; }
+}
+
+/* ---------- 2. Base ---------- */
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 14px;
+  /* El fondo con profundidad: una luz suave arriba al centro que se
+     apaga hacia el negro, como tu tarjeta. */
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 22%, #2B2B2B 0%, #121212 45%, #050505 100%)
+    fixed, #050505;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--white); text-decoration: none; transition: color .2s; }
+a:hover { color: var(--red); }
+
+button { font: inherit; color: inherit; }
+
+/* Para textos que solo leen los lectores de pantalla (accesibilidad) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.accent { color: var(--red); }
+
+.label {
+  margin: 0 0 24px;
+  font-size: 11px;
+  letter-spacing: 6px;
+  color: var(--gray);
+  text-transform: uppercase;
+}
+
+/* ---------- 3. Encabezado ---------- */
+.header {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand { font-family: var(--title); font-size: 24px; letter-spacing: 6px; }
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+/* Botón ES / EN: el idioma activo queda en blanco, el otro apagado */
+.lang {
+  background: none;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  color: var(--gray-dark);
+}
+.lang:hover { border-color: var(--white); }
+.lang .on { color: var(--white); }
+
+@media (max-width: 640px) {
+  .nav { gap: 18px; font-size: 10px; letter-spacing: 3px; }
+}
+
+/* ---------- 4. Hero con el logo ---------- */
+.hero {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 96px var(--pad) 64px;
+  text-align: center;
+}
+@media (max-width: 640px) { .hero { padding-top: 48px; padding-bottom: 40px; } }
+
+.eyebrow { margin: 0 0 24px; font-size: 12px; letter-spacing: 8px; color: var(--gray); }
+
+.logo {
+  position: relative;
+  margin: 0 auto;
+  width: min(400px, 70vw);
+  aspect-ratio: 425 / 306;
+  font-weight: 400;
+}
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* "Cave" en neón: el resplandor rojo se hace con sombras apiladas */
+.neon {
+  filter:
+    drop-shadow(0 0 2px #FFFFFF)
+    drop-shadow(0 0 6px #FF2A1F)
+    drop-shadow(0 0 16px var(--red))
+    drop-shadow(0 0 24px var(--red));
+  animation: neon 1.8s linear .4s both;
+}
+/* El parpadeo: titila unas veces al cargar y después queda fijo */
+@keyframes neon {
+  0% { opacity: .08 } 8% { opacity: 1 } 10% { opacity: .15 }
+  18% { opacity: 1 } 20% { opacity: .3 } 34% { opacity: 1 } 100% { opacity: 1 }
+}
+
+.tagline { margin: 28px 0 0; font-size: 13px; letter-spacing: 8px; text-transform: uppercase; }
+@media (max-width: 640px) { .tagline { font-size: 11px; letter-spacing: 5px; } }
+
+/* ---------- 5. Carrusel de trabajos (Cover Flow) ---------- */
+.works { padding: 24px 0 64px; overflow: hidden; }
+
+.flow {
+  position: relative;
+  /* alto = video (16:9) + reflejo + un poco de aire */
+  height: calc(var(--card-w) * 0.5625 * 1.6 + 40px);
+  perspective: 1400px;       /* da la profundidad 3D a los costados */
+  touch-action: pan-y;       /* deja scrollear para abajo pero captura el deslizar de costado */
+  user-select: none;
+  outline: none;
+}
+
+.card {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s;
+  cursor: pointer;
+  /* js/main.js le pone la posición (transform), la capa (z-index) y la opacidad */
+}
+.card.is-center { cursor: default; }
+
+.card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #141414;
+  border: 1px solid rgba(237, 234, 228, 0.12);
+  overflow: hidden;
+}
+.card-media img,
+.card-media iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; object-fit: cover; display: block;
+}
+/* Los costados se ven un poco más oscuros */
+.card:not(.is-center) .card-media img { filter: brightness(.55); }
+
+/* Botón de play sobre la miniatura del centro */
+.card-play {
+  position: absolute; left: 50%; top: 50%;
+  width: 72px; height: 72px; margin: -36px 0 0 -36px;
+  border: 1px solid var(--white);
+  border-radius: 50%;
+  background: rgba(11, 11, 11, .45);
+  display: grid; place-items: center;
+  cursor: pointer;
+  opacity: 0; transition: opacity .3s, border-color .2s;
+}
+.card-play::before {
+  content: ''; margin-left: 5px;
+  border-left: 18px solid var(--white);
+  border-top: 11px solid transparent; border-bottom: 11px solid transparent;
+}
+.card.is-center .card-play { opacity: 1; }
+.card-play:hover { border-color: var(--red); }
+
+/* El reflejo: la misma miniatura dada vuelta y apagándose hacia abajo */
+.card-reflection {
+  aspect-ratio: 16 / 9;
+  margin-top: 4px;
+  background-size: cover;
+  background-position: center;
+  transform: scaleY(-1);
+  opacity: .35;
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 55%);
+          mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 55%);
+  pointer-events: none;
+}
+
+.flow-info {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  position: relative;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  /* sube el texto para que quede encima del final del reflejo */
+  margin-top: calc(var(--card-w) * -0.35);
+}
+.flow-title { font-family: var(--title); font-size: 30px; letter-spacing: 3px; text-transform: uppercase; }
+.flow-meta { font-size: 11px; letter-spacing: 4px; color: var(--red); text-transform: uppercase; }
+.flow-counter { font-size: 11px; letter-spacing: 3px; color: var(--gray-dark); }
+.flow-controls { display: flex; gap: 16px; align-items: center; margin-top: 8px; }
+
+.arrow {
+  width: 48px; height: 48px;
+  border: 1px solid var(--line);
+  background: none;
+  cursor: pointer;
+  font-size: 18px;
+}
+.arrow:hover { border-color: var(--white); }
+
+.play {
+  padding: 14px 24px;
+  border: 1px solid var(--red);
+  background: none;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.play:hover { background: var(--red); color: var(--black); }
+
+@media (max-width: 640px) {
+  .flow-title { font-size: 24px; }
+  .flow-info { margin-top: calc(var(--card-w) * -0.3); }
+}
+
+/* ---------- 6. Sobre mí y servicios ---------- */
+.about {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 96px var(--pad);
+  display: grid;
+  /* dos columnas en compu; en celular se apilan solas */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 64px;
+}
+.bio { margin: 0; font-size: 22px; line-height: 1.6; }
+
+.services {
+  margin: 0; padding: 0; list-style: none;
+  font-family: var(--title);
+  font-size: 32px;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .about { padding-top: 56px; padding-bottom: 56px; gap: 48px; }
+  .bio { font-size: 17px; }
+  .services { font-size: 26px; }
+}
+
+/* ---------- 7. Contacto y pie ---------- */
+.contact {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 64px var(--pad) 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.contact .label { margin: 0; }
+.contact-title {
+  margin: 0;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: clamp(36px, 7vw, 64px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.whatsapp {
+  padding: 16px 28px;
+  background: var(--red);
+  color: var(--black);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.whatsapp:hover { background: var(--white); color: var(--black); }
+.contact-links {
+  display: flex; flex-wrap: wrap; gap: 28px; justify-content: center;
+  font-size: 13px; letter-spacing: 1px;
+}
+
+.footer {
+  padding: 56px var(--pad) 40px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--gray-dark);
+  letter-spacing: 4px;
+}
+
+/* ---------- 8. Si la persona pidió menos movimiento en su sistema ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card { transition: none; }
+  .neon { animation: none; }
+}
+
+/* El play de las tarjetas de costado no se puede tocar (solo el del centro) */
+.card:not(.is-center) .card-play { pointer-events: none; }

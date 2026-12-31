@@ -1,0 +1,30 @@
+# CAVE · web portfolio
+
+Web de CAVE (Only Cave · *Unauthorized imagery*). Es un sitio estático: solo HTML, CSS y JavaScript, sin programas extra ni pasos de "compilado". Por eso funciona tal cual en GitHub Pages.
+
+## Qué hay en cada archivo
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| `index.html` | El contenido: textos, links y el orden de las secciones. |
+| `css/style.css` | El diseño: colores, tipografías, tamaños y cómo se acomoda en el celular. |
+| `js/i18n.js` | Los textos en español e inglés y el botón ES / EN. |
+| `js/main.js` | El carrusel de videos (lista de trabajos al principio del archivo). |
+| `img/` | Logo (`only.svg`, `cave-neon.svg`) e ícono de la pestaña (`favicon.svg`). |
+| `.nojekyll` | Archivo vacío. Le dice a GitHub Pages que publique los archivos como están. |
+
+## Cambios comunes
+
+- **Sumar o reordenar un video:** editá la lista `TRABAJOS` al principio de `js/main.js`.
+- **Poner el año de un video:** en esa misma lista, cambiá `year: null` por el año, por ejemplo `year: 2025`.
+- **Cambiar un texto:** buscalo en `js/i18n.js` y cambialo en `es` y en `en`.
+- **Cambiar un color:** en `css/style.css`, bloque `:root` del principio.
+
+## Más adelante
+
+- **Dominio propio (onlycave.com):** cuando lo compres, se crea un archivo llamado `CNAME` en esta carpeta con una sola línea: `onlycave.com`. Después se configuran los DNS del dominio para que apunten a GitHub y se activa HTTPS en Settings > Pages del repositorio.
+- **Modelo 3D de la ZV-1:** en `index.html` hay un lugar reservado (comentado) para la sección. El modelo iría en `models/` y su código en `js/camara-3d.js`.
+
+## Modo prueba
+
+Ahora la web está en modo prueba: en `index.html` hay una línea `<meta name="robots" content="noindex, nofollow">` que les pide a Google y a otros buscadores que no la muestren. Cuando pase a onlycave.com o a onlycavee.github.io de verdad, esa línea se borra.

@@ -1,0 +1,134 @@
+<!doctype html>
+<!--
+  CAVE · web portfolio
+  ====================
+  Este es el archivo principal: es lo primero que abre el navegador.
+  Acá está el CONTENIDO (textos, links, secciones). El diseño está en
+  css/style.css y lo que se mueve (carrusel, idioma) en js/.
+
+  Los textos que se traducen llevan el atributo data-i18n="clave".
+  La traducción de cada clave está en js/i18n.js. Si cambiás un texto
+  acá, cambialo también ahí (en las dos versiones, es y en).
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- Hace que en el celular la página use el ancho real de la pantalla
+       en vez de mostrarse chiquita como si fuera una compu. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CAVE · Filmmaking</title>
+  <meta name="description" content="CAVE: dirección de videoclips, edición, color grading y VFX. Buenos Aires.">
+  <meta name="theme-color" content="#0B0B0B">
+
+  <!-- MODO PRUEBA: esta línea le pide a Google y a otros buscadores que NO
+       muestren la página. Cuando la publiquemos de verdad, se borra. -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Vista previa cuando alguien comparte el link (WhatsApp, Instagram, etc.) -->
+  <meta property="og:title" content="CAVE · Unauthorized imagery">
+  <meta property="og:description" content="Dirección de videoclips, edición, color grading y VFX.">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+  <!-- Tipografías: Anton (títulos) y JetBrains Mono (detalles), de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ ENCABEZADO: marca, menú y botón de idioma ============ -->
+  <header class="header">
+    <a href="#top" class="brand">CAVE</a>
+    <nav class="nav">
+      <a href="#trabajos" data-i18n="nav.works">Trabajos</a>
+      <a href="#sobre" data-i18n="nav.about">Sobre mí</a>
+      <a href="#contacto" data-i18n="nav.contact">Contacto</a>
+      <!-- Botón ES / EN. Lo maneja js/i18n.js -->
+      <button class="lang" id="lang-toggle" type="button" aria-label="Cambiar idioma / Change language">
+        <span data-lang="es">ES</span> / <span data-lang="en">EN</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ INICIO (hero): logo con el neón ============ -->
+    <section id="top" class="hero">
+      <p class="eyebrow">FILMMAKING</p>
+      <!-- El logo son dos imágenes apiladas: "Only" en blanco y "Cave" en neón rojo -->
+      <h1 class="logo" aria-label="Only Cave">
+        <img src="img/only.svg" alt="" width="425" height="306">
+        <img src="img/cave-neon.svg" alt="" width="425" height="306" class="neon">
+      </h1>
+      <p class="tagline">Unauthorized <span class="accent">imagery</span></p>
+    </section>
+
+    <!-- ============ TRABAJOS: carrusel tipo Cover Flow ============
+         Las tarjetas NO están escritas acá: las arma js/main.js a partir
+         de la lista de videos que está al principio de ese archivo. -->
+    <section id="trabajos" class="works" aria-roledescription="carrusel">
+      <h2 class="sr-only" data-i18n="nav.works">Trabajos</h2>
+      <div class="flow" id="flow" tabindex="0" aria-label="Trabajos" data-i18n-aria="works.aria">
+        <!-- js/main.js mete las tarjetas acá -->
+      </div>
+
+      <div class="flow-info">
+        <span class="flow-title" id="flow-title"></span>
+        <span class="flow-meta" id="flow-meta"></span>
+        <div class="flow-controls">
+          <button class="arrow" id="prev" type="button" aria-label="Video anterior" data-i18n-aria="works.prev">‹</button>
+          <button class="play" id="play" type="button" data-i18n="works.play">Reproducir</button>
+          <button class="arrow" id="next" type="button" aria-label="Video siguiente" data-i18n-aria="works.next">›</button>
+        </div>
+        <span class="flow-counter" id="flow-counter"></span>
+      </div>
+    </section>
+
+    <!-- ============ LUGAR RESERVADO PARA EL MODELO 3D DE LA ZV-1 ============
+         Más adelante va acá (o en el hero). Por ahora no hace nada.
+         Cuando lo sumemos: el modelo va en la carpeta models/ y su código en js/camara-3d.js
+    <section id="camara" class="camera-3d"></section>
+    -->
+
+    <!-- ============ SOBRE MÍ y SERVICIOS ============ -->
+    <section id="sobre" class="about">
+      <div>
+        <p class="label" data-i18n="about.label">Sobre mí</p>
+        <p class="bio" data-i18n="about.bio">Dirijo videoclips y me encargo de la post: edición, color y VFX. Busco que cada pieza tenga una identidad visual propia, no una plantilla.</p>
+      </div>
+      <div>
+        <p class="label" data-i18n="services.label">Servicios</p>
+        <ul class="services">
+          <li data-i18n="services.direction">Dirección de videoclips</li>
+          <li data-i18n="services.editing">Edición</li>
+          <li data-i18n="services.color">Color grading</li>
+          <li>VFX</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO ============ -->
+    <section id="contacto" class="contact">
+      <p class="label" data-i18n="contact.label">Contacto</p>
+      <!-- CAMBIABLE: este título lo inventamos nosotros. Si querés otro,
+           cambialo acá y en js/i18n.js (clave contact.title). -->
+      <h2 class="contact-title" data-i18n="contact.title">Hagamos algo raro</h2>
+      <!-- El botón abre WhatsApp directo con tu número, sin mostrarlo en la página -->
+      <a class="whatsapp" href="https://wa.me/5491161753956" target="_blank" rel="noopener" data-i18n="contact.whatsapp">Escribime por WhatsApp</a>
+      <div class="contact-links">
+        <a href="mailto:urielparama@gmail.com">urielparama@gmail.com</a>
+        <a href="https://www.instagram.com/onlycavee/" target="_blank" rel="noopener">@onlycavee</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">CAVE © <span id="year">2026</span> · BUENOS AIRES</footer>
+
+  <!-- Los scripts van al final para que la página aparezca primero -->
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
