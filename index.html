@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <!-- Marca que JavaScript funciona. Así las animaciones de aparición solo
        se activan si el navegador las puede terminar (si no, se ve todo igual). -->
   <script>document.documentElement.classList.add('js');</script>
@@ -128,8 +128,10 @@
 
   <footer class="footer">CAVE © <span id="year">2026</span> · BUENOS AIRES</footer>
 
-  <!-- Los scripts van al final para que la página aparezca primero -->
-  <script src="js/i18n.js"></script>
-  <script src="js/main.js"></script>
+  <!-- Los scripts van al final para que la página aparezca primero.
+       El "?v=4" obliga al navegador a bajar la versión nueva: cada vez que
+       cambiemos el CSS o el JS, subimos ese número (y el del CSS de arriba). -->
+  <script src="js/i18n.js?v=4"></script>
+  <script src="js/main.js?v=4"></script>
 </body>
 </html>
