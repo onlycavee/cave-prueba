@@ -27,7 +27,6 @@ const TEXTOS = {
     'services.editing': 'Edición',
     'services.color': 'Color grading',
     'contact.label': 'Contacto',
-    'contact.title': 'Hagamos algo raro',
     'contact.whatsapp': 'Escribime por WhatsApp'
   },
   en: {
@@ -48,7 +47,6 @@ const TEXTOS = {
     'services.editing': 'Editing',
     'services.color': 'Color grading',
     'contact.label': 'Contact',
-    'contact.title': "Let's make something weird",
     'contact.whatsapp': 'Message me on WhatsApp'
   }
 };

@@ -302,14 +302,6 @@ button { font: inherit; color: inherit; }
   gap: 20px;
 }
 .contact .label { margin: 0; }
-.contact-title {
-  margin: 0;
-  font-family: var(--title);
-  font-weight: 400;
-  font-size: clamp(36px, 7vw, 64px);
-  letter-spacing: 3px;
-  text-transform: uppercase;
-}
 .whatsapp {
   padding: 16px 28px;
   background: var(--red);
