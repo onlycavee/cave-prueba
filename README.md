@@ -7,6 +7,15 @@ Web de CAVE (Only Cave · *Unauthorized imagery*). Es un sitio estático: solo H
 | Archivo | Para qué sirve |
 | --- | --- |
 | `index.html` | El contenido: textos, links y el orden de las secciones. |
+| `proyecto.html` | Página de cada uno de los 4 proyectos (una sola página: el link dice cuál, por ejemplo `proyecto.html?p=vos-y-yo`). |
+| `archivo.html` | Archivo de videos con filtro ONLY VFX / ONLY DIREC. |
+| `js/datos.js` | **Todos los datos**: los 4 proyectos, el archivo y el antes/después. Es el archivo que vas a tocar para sumar material. |
+| `js/comun.js` | Encabezado que se oscurece, apariciones al hacer scroll y año del pie. Va en todas las páginas. |
+| `js/reproductor.js` | El reproductor de CAVE (miniatura, play rojo, YouTube recién al tocar play). |
+| `js/proyecto.js` | Llena la página de un proyecto. |
+| `js/archivo.js` | Arma la grilla del archivo, los filtros y la ventana del video. |
+| `js/antes-despues.js` | El deslizador de antes / después del inicio. |
+| `img/ejemplos/` | Imágenes de ejemplo del antes / después. Se reemplazan por las tuyas. |
 | `css/style.css` | El diseño: colores, tipografías, tamaños y cómo se acomoda en el celular. |
 | `js/i18n.js` | Los textos en español e inglés y el botón ES / EN. |
 | `js/main.js` | El carrusel de videos (lista de trabajos al principio del archivo). |
@@ -16,8 +25,11 @@ Web de CAVE (Only Cave · *Unauthorized imagery*). Es un sitio estático: solo H
 
 ## Cambios comunes
 
-- **Sumar o reordenar un video:** editá la lista `TRABAJOS` al principio de `js/main.js`.
-- **Cambiar la fecha o el rol de un video:** en esa misma lista, `date` va como año-mes-día (por ejemplo `'2026-10-07'`) y `role` puede ser `direction`, `direction_edit` o `vfx`.
+- **Sumar o reordenar un proyecto principal:** editá la lista `PROYECTOS` en `js/datos.js`.
+- **Sumar un video al archivo:** copiá una línea de la lista `ARCHIVO` en `js/datos.js` y cambiale los datos.
+- **Sumar un antes / después:** poné las dos imágenes (mismo tamaño) en `img/` y cargalas en `ANTES_DESPUES` en `js/datos.js`.
+- **Después de cambiar CSS o JS:** subí el número `?v=` en `index.html`, `proyecto.html` y `archivo.html`, así el celu baja la versión nueva.
+- **Cambiar la fecha o el rol de un video:** en la lista `PROYECTOS`, `date` va como año-mes-día (por ejemplo `'2026-10-07'`) y `role` puede ser `direction`, `direction_edit` o `vfx`.
 - **Cambiar un texto:** buscalo en `js/i18n.js` y cambialo en `es` y en `en`.
 - **Cambiar un color:** en `css/style.css`, bloque `:root` del principio.
 
