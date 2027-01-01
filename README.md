@@ -11,6 +11,7 @@ Web de CAVE (Only Cave · *Unauthorized imagery*). Es un sitio estático: solo H
 | `js/i18n.js` | Los textos en español e inglés y el botón ES / EN. |
 | `js/main.js` | El carrusel de videos (lista de trabajos al principio del archivo). |
 | `img/` | Logo (`only.svg`, `cave-neon.svg`) e ícono de la pestaña (`favicon.svg`). |
+| `3d/` | Página de prueba del modelo 3D del rig (ZV-1 + jaula SmallRig + Feelworld F759). `modelo-rig.js` arma las piezas con medidas reales en milímetros; `camara-3d.js` pone luces y lo hace girar. Usa Three.js desde internet (CDN). |
 | `.nojekyll` | Archivo vacío. Le dice a GitHub Pages que publique los archivos como están. |
 
 ## Cambios comunes

@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  CAVE · prueba del 3D
+  ====================
+  Página aparte para probar el modelo 3D del rig (ZV-1 + jaula SmallRig
+  + monitor Feelworld F759) antes de sumarlo al inicio de la web.
+  - modelo-rig.js arma las piezas del rig.
+  - camara-3d.js lo muestra, le pone luces y lo deja girar.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CAVE · Prueba 3D</title>
+  <meta name="theme-color" content="#0B0B0B">
+  <!-- Prueba: que los buscadores no la muestren -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root { --black: #0B0B0B; --white: #EDEAE4; --red: #E10600; --gray: #8A867F; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      color: var(--white);
+      font: 12px/1.4 'JetBrains Mono', ui-monospace, monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      /* Mismo fondo que la web: luz suave al centro que se apaga al negro */
+      background: radial-gradient(ellipse 80% 60% at 50% 45%, #2B2B2B 0%, #121212 45%, #050505 100%) #050505;
+      overflow: hidden;
+    }
+    /* Donde se dibuja el 3D: ocupa toda la pantalla.
+       touch-action: none hace que arrastrar el dedo gire el rig
+       en vez de mover la página. */
+    #escena { position: fixed; inset: 0; touch-action: none; cursor: grab;
+              opacity: 0; transition: opacity 1.2s ease; }
+    #escena:active { cursor: grabbing; }
+    body.listo #escena { opacity: 1; }
+    #escena canvas { display: block; }
+
+    .arriba, .abajo {
+      position: fixed; left: 0; right: 0; display: flex; justify-content: space-between;
+      padding: 20px max(20px, env(safe-area-inset-left)); pointer-events: none;
+    }
+    .arriba { top: 0; }
+    .abajo { bottom: 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    .arriba a { pointer-events: auto; color: var(--white); text-decoration: none; }
+    .arriba a:hover { color: var(--red); }
+    .gris { color: var(--gray); }
+    .pista { transition: opacity .6s; }
+    body.tocado .pista { opacity: 0; }
+    .punto { color: var(--red); }
+  </style>
+
+  <!-- De dónde se baja Three.js (la librería del 3D), versión fija -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="escena" aria-label="Modelo 3D de una Sony ZV-1 en jaula SmallRig con monitor Feelworld F759"></div>
+
+  <div class="arriba">
+    <a href="../">← CAVE</a>
+    <span class="gris">Prueba 3D</span>
+  </div>
+  <div class="abajo">
+    <span class="gris">ZV-1 <span class="punto">·</span> SmallRig <span class="punto">·</span> F759</span>
+    <span class="pista" id="aviso">Cargando…</span>
+  </div>
+
+  <script type="module" src="camara-3d.js?v=1"></script>
+</body>
+</html>
