@@ -450,8 +450,6 @@ body.is-switching .flow-meta { opacity: 0; }
     scrollbar-width: none;            /* oculta la barrita de scroll */
     gap: 20px;
     padding-bottom: 6px;
-    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-            mask-image: linear-gradient(to right, #000 85%, transparent);
   }
   .nav::-webkit-scrollbar { display: none; }
   .nav a { white-space: nowrap; flex: none; }
