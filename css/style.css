@@ -563,7 +563,7 @@ body.is-switching .flow-meta { opacity: 0; }
 }
 .ba:focus-within { outline: 1px solid var(--red); outline-offset: 4px; }
 .ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.ba-despues { clip-path: inset(0 0 0 var(--pos)); }   /* el "después" se ve a la derecha de la línea */
+.ba-despues { clip-path: inset(0 0 0 var(--pos)); will-change: clip-path; }  /* will-change: avisa al navegador que esto se mueve, así lo dibuja más fluido */   /* el "después" se ve a la derecha de la línea */
 .ba-line {
   position: absolute; top: 0; bottom: 0; left: var(--pos);
   width: 1px; margin-left: -.5px; background: var(--white);

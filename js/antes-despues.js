@@ -16,7 +16,10 @@
   if (!caja || !ANTES_DESPUES.length) return;
 
   let elegido = 0;   // qué comparación se muestra
-  let pos = 50;      // dónde está la línea, en % del ancho
+  let pos = 50;      // dónde se ve la línea ahora, en % del ancho
+  let destino = 50;  // adónde tiene que ir la línea
+  let animando = false;
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // --- Arma la caja con las dos imágenes, la línea y el control ---
   caja.innerHTML = `
@@ -33,11 +36,28 @@
   const rango = caja.querySelector('.ba-range');
   const marcaEjemplo = caja.querySelector('.ba-ejemplo');
 
-  // Mueve la línea: el "después" se recorta desde la izquierda hasta la línea
-  function mover(p) {
-    pos = Math.max(0, Math.min(100, p));
+  // Dibuja la línea en "pos": el "después" se recorta desde la izquierda hasta ahí
+  function dibujar() {
     caja.style.setProperty('--pos', pos + '%');
-    rango.value = Math.round(pos);
+  }
+
+  // Movimiento suave: en vez de saltar, la línea se acerca al destino un poco
+  // en cada cuadro (unas 60 veces por segundo), como si tuviera inercia.
+  function paso() {
+    const falta = destino - pos;
+    if (Math.abs(falta) < 0.05) {       // ya llegó
+      pos = destino; dibujar(); animando = false; return;
+    }
+    pos += falta * 0.2;                 // 0.2 = qué tan rápido la sigue (más alto = más rápido)
+    dibujar();
+    requestAnimationFrame(paso);
+  }
+
+  function mover(p) {
+    destino = Math.max(0, Math.min(100, p));
+    rango.value = Math.round(destino);
+    if (sinMovimiento) { pos = destino; dibujar(); return; }
+    if (!animando) { animando = true; requestAnimationFrame(paso); }
   }
 
   // Muestra una comparación
@@ -69,12 +89,13 @@
   // Arrastrar con mouse o dedo. "touch-action: pan-y" en el CSS deja
   // scrollear la página para arriba y abajo sin trabar el deslizador.
   let arrastrando = false;
+  let medidas = null;   // tamaño de la caja, se mide una vez al empezar a arrastrar
   const desdeEvento = (e) => {
-    const r = caja.getBoundingClientRect();
-    mover(((e.clientX - r.left) / r.width) * 100);
+    mover(((e.clientX - medidas.left) / medidas.width) * 100);
   };
   caja.addEventListener('pointerdown', (e) => {
     arrastrando = true;
+    medidas = caja.getBoundingClientRect();
     caja.setPointerCapture(e.pointerId);
     caja.classList.add('is-dragging');
     desdeEvento(e);
