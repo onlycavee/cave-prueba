@@ -9,19 +9,9 @@
 */
 
 /* ---------- 1. LA LISTA DE VIDEOS ----------
-   Para sumar, sacar o reordenar trabajos, tocá solo esta lista.
-   - artist: el artista (se ve chiquito arriba del título)
-   - title: el nombre del tema (se ve grande)
-   - id: lo que va después de "v=" en el link de YouTube
-   - role: qué hiciste vos. Opciones: "direction", "direction_edit" o "vfx"
-     (la traducción de cada una está en js/i18n.js, claves role.*)
-   - date: la fecha de salida, escrita año-mes-día. Si la dejás en null, no se muestra. */
-const TRABAJOS = [
-  { artist: 'Pabloxo',   title: 'Vos y yo',         id: 'UGH3Nxazzm8', role: 'direction',      date: '2026-10-07' },
-  { artist: 'Lulo',      title: 'En una nube',      id: 'JN15MiaXdDw', role: 'direction',      date: '2026-08-02' },
-  { artist: 'Kid Bauta', title: 'Right Now',        id: 'OsHs_JMSTTw', role: 'direction_edit', date: '2026-12-25' },
-  { artist: 'Mach',      title: 'Aunq me lo jures', id: 'VorlF8QOR10', role: 'vfx',            date: '2026-03-27' }
-];
+   Los trabajos ahora se cargan en js/datos.js (lista PROYECTOS), así el
+   carrusel, la página de cada proyecto y el archivo usan los mismos datos. */
+const TRABAJOS = PROYECTOS;
 
 /* ---------- 2. Referencias a partes de la página ---------- */
 const flow = document.getElementById('flow');
@@ -34,10 +24,8 @@ let actual = 0;      // qué video está en el centro (0 = el primero)
 let cards = [];      // las tarjetas ya armadas
 
 /* ---------- 3. Armar las tarjetas ---------- */
-function miniatura(id, calidad) {
-  // Las miniaturas salen directo de YouTube
-  return 'https://i.ytimg.com/vi/' + id + '/' + calidad + '.jpg';
-}
+// La miniatura: la propia si está cargada en js/datos.js (poster), si no la de YouTube
+const miniatura = (id, calidad) => miniaturaYT(id, calidad);
 
 function armarTarjetas() {
   TRABAJOS.forEach((w, k) => {
@@ -50,11 +38,14 @@ function armarTarjetas() {
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
-    img.src = miniatura(w.id, 'maxresdefault');
+    img.decoding = 'async';
+    img.src = w.poster || miniatura(w.id, 'maxresdefault');
     // Si YouTube no tiene la miniatura en alta (devuelve una gris de 120px),
     // pasamos a la de calidad media, que siempre existe.
+    // El reflejo usa la MISMA imagen ya bajada, así no se descarga dos veces.
     img.addEventListener('load', () => {
-      if (img.naturalWidth <= 120) img.src = miniatura(w.id, 'hqdefault');
+      if (!w.poster && img.naturalWidth <= 120) { img.src = miniatura(w.id, 'hqdefault'); return; }
+      reflejo.style.backgroundImage = 'url(' + img.currentSrc + ')';
     });
     img.addEventListener('error', () => { img.src = miniatura(w.id, 'hqdefault'); });
 
@@ -67,7 +58,6 @@ function armarTarjetas() {
     const reflejo = document.createElement('div');
     reflejo.className = 'card-reflection';
     reflejo.setAttribute('aria-hidden', 'true');
-    reflejo.style.backgroundImage = 'url(' + miniatura(w.id, 'hqdefault') + ')';
 
     media.append(img, play);
     card.append(media, reflejo);
@@ -112,13 +102,7 @@ function ubicar() {
 
 /* ---------- 5. Textos debajo del carrusel ---------- */
 
-// Escribe la fecha según el idioma: "7 oct 2026" en español, "Oct 7, 2026" en inglés
-function fecha(texto) {
-  const [a, m, d] = texto.split('-').map(Number);
-  const f = new Date(a, m - 1, d);
-  return f.toLocaleDateString(i18n.lang === 'es' ? 'es-AR' : 'en-US',
-    { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '').replace(/ de /g, ' ');
-}
+const fecha = fechaLinda; // está en js/datos.js
 
 function actualizarTextos() {
   const w = TRABAJOS[actual];
@@ -127,6 +111,7 @@ function actualizarTextos() {
   const partes = [i18n.t('role.' + w.role)];
   if (w.date) partes.push(fecha(w.date));
   metaEl.textContent = partes.join(' · ');
+  document.getElementById('details').href = 'proyecto.html?p=' + w.slug;
   counterEl.textContent = String(actual + 1).padStart(2, '0') + ' / ' + String(TRABAJOS.length).padStart(2, '0');
 
   cards.forEach(({ play }, k) => {
@@ -215,34 +200,9 @@ document.addEventListener('keydown', (e) => {
 // Si se gira el celu o cambia el tamaño de la ventana, se reacomoda
 window.addEventListener('resize', ubicar);
 
-/* ---------- 9. Transiciones de la página ---------- */
-
-// a) Secciones que aparecen al llegar con el scroll.
-//    "IntersectionObserver" avisa cuando algo entra en la pantalla; ahí le
-//    ponemos la clase is-visible y el CSS hace el fundido. Pasa una sola vez.
-//    Si el navegador es muy viejo y no lo tiene, se muestra todo de una.
-if (!('IntersectionObserver' in window)) {
-  window.IntersectionObserver = class {
-    constructor(fn) { this.fn = fn; }
-    observe(el) { el.classList.add('is-visible'); }
-    unobserve() {}
-  };
-}
-const aparecer = new IntersectionObserver((entradas) => {
-  entradas.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('is-visible');
-      aparecer.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-document.querySelectorAll('.reveal').forEach(el => aparecer.observe(el));
-
-// b) El encabezado se oscurece apenas bajás un poco.
-const header = document.querySelector('.header');
-const marcarScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 20);
-window.addEventListener('scroll', marcarScroll, { passive: true }); // passive = no frena el scroll en el celu
-marcarScroll();
+/* ---------- 9. Transiciones de la página ----------
+   Las apariciones al hacer scroll y el encabezado que se oscurece están
+   en js/comun.js, porque las usan todas las páginas. */
 
 // c) En el menú se marca la sección en la que estás.
 const linksMenu = document.querySelectorAll('.nav a[href^="#"]');
@@ -252,7 +212,7 @@ const seccionActual = new IntersectionObserver((entradas) => {
     linksMenu.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
   });
 }, { rootMargin: '-45% 0px -50% 0px' }); // cuenta la sección que cruza el medio de la pantalla
-['top', 'trabajos', 'sobre', 'contacto'].forEach(id => {
+['top', 'trabajos', 'antes-despues', 'sobre', 'contacto'].forEach(id => {
   const el = document.getElementById(id);
   if (el) seccionActual.observe(el);
 });
@@ -262,4 +222,3 @@ armarTarjetas();
 i18n.onChange(actualizarTextos);   // si cambia el idioma, se traducen los textos del carrusel
 i18n.start();                      // elige idioma y traduce la página
 ir(0, true);                       // el primero entra sin fundido
-document.getElementById('year').textContent = new Date().getFullYear();

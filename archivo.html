@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  CAVE · archivo de videos
+  ========================
+  La biblioteca grande, inspirada en el YouTube viejo: grilla de miniaturas
+  con título, año y tipo, y pestañas para filtrar ONLY VFX / ONLY DIREC.
+  Los videos NO se escriben acá: se cargan en la lista ARCHIVO de
+  js/datos.js y los arma js/archivo.js.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CAVE · Archivo</title>
+  <meta name="theme-color" content="#0B0B0B">
+  <!-- MODO PRUEBA: pide a los buscadores que no la muestren. Se borra al publicar de verdad. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html#top" class="brand">CAVE</a>
+    <nav class="nav">
+      <a href="index.html#trabajos" data-i18n="nav.works">Trabajos</a>
+      <a href="archivo.html" class="is-active" aria-current="page" data-i18n="nav.archive">Archivo</a>
+      <a href="index.html#antes-despues" data-i18n="nav.ba">Antes / Después</a>
+      <a href="index.html#sobre" data-i18n="nav.about">Sobre mí</a>
+      <a href="index.html#contacto" data-i18n="nav.contact">Contacto</a>
+      <button class="lang" id="lang-toggle" type="button" aria-label="Cambiar idioma / Change language">
+        <span data-lang="es">ES</span> / <span data-lang="en">EN</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="archive">
+    <div class="archive-head">
+      <h1 class="archive-title" data-i18n="nav.archive">Archivo</h1>
+      <span class="archive-count" id="archive-count"></span>
+    </div>
+
+    <!-- Pestañas de filtro: Todo / ONLY VFX / ONLY DIREC -->
+    <div class="archive-tabs" role="tablist" id="archive-tabs">
+      <button type="button" role="tab" data-cat="all" data-i18n="archive.all">Todo</button>
+      <button type="button" role="tab" data-cat="vfx">ONLY VFX</button>
+      <button type="button" role="tab" data-cat="direc">ONLY DIREC</button>
+    </div>
+
+    <!-- La grilla la llena js/archivo.js -->
+    <div class="archive-grid" id="archive-grid"></div>
+  </main>
+
+  <!-- Ventana para ver un video sin salir del archivo -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Cerrar" data-i18n-aria="archive.close">×</button>
+      <div class="modal-player" id="modal-player"></div>
+      <div class="modal-info">
+        <span class="modal-title" id="modal-title"></span>
+        <span class="archive-meta" id="modal-meta"></span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">CAVE © <span id="year">2026</span> · BUENOS AIRES</footer>
+
+  <script src="js/i18n.js?v=5"></script>
+  <script src="js/datos.js?v=5"></script>
+  <script src="js/reproductor.js?v=5"></script>
+  <script src="js/comun.js?v=5"></script>
+  <script src="js/archivo.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  CAVE · página de un proyecto
+  ============================
+  Es UNA sola página que sirve para los 4 proyectos principales.
+  El link dice cuál mostrar: proyecto.html?p=vos-y-yo
+  Los datos (video, descripción, equipo, fotos) salen de js/datos.js y
+  los acomoda js/proyecto.js. Acá solo está el "molde".
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CAVE · Proyecto</title>
+  <meta name="theme-color" content="#0B0B0B">
+  <!-- MODO PRUEBA: pide a los buscadores que no la muestren. Se borra al publicar de verdad. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+  <!-- Mismo encabezado que el inicio; los links vuelven a las secciones del inicio -->
+  <header class="header">
+    <a href="index.html#top" class="brand">CAVE</a>
+    <nav class="nav">
+      <a href="index.html#trabajos" data-i18n="nav.works">Trabajos</a>
+      <a href="archivo.html" data-i18n="nav.archive">Archivo</a>
+      <a href="index.html#antes-despues" data-i18n="nav.ba">Antes / Después</a>
+      <a href="index.html#sobre" data-i18n="nav.about">Sobre mí</a>
+      <a href="index.html#contacto" data-i18n="nav.contact">Contacto</a>
+      <button class="lang" id="lang-toggle" type="button" aria-label="Cambiar idioma / Change language">
+        <span data-lang="es">ES</span> / <span data-lang="en">EN</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="project" id="project">
+    <a href="index.html#trabajos" class="back" data-i18n="project.back">← Trabajos</a>
+
+    <!-- Reproductor grande -->
+    <div class="project-player" id="project-player"></div>
+
+    <!-- Título, artista, rol y fecha -->
+    <div class="project-head">
+      <span class="flow-artist" id="p-artist"></span>
+      <h1 class="project-title" id="p-title"></h1>
+      <span class="flow-meta" id="p-meta"></span>
+    </div>
+
+    <!-- Descripción y equipo -->
+    <div class="project-body reveal">
+      <section>
+        <p class="label" data-i18n="project.about">Sobre el proyecto</p>
+        <div id="p-desc"></div>
+      </section>
+      <section>
+        <p class="label" data-i18n="project.gear">Equipo</p>
+        <ul class="gear" id="p-gear"></ul>
+      </section>
+    </div>
+
+    <!-- Detrás de escena (si no hay fotos, no aparece) -->
+    <section class="bts reveal" id="p-bts">
+      <p class="label" data-i18n="project.bts">Detrás de escena</p>
+      <div class="bts-grid" id="p-bts-grid"></div>
+    </section>
+
+    <!-- Anterior / siguiente proyecto -->
+    <nav class="project-nav" id="p-nav"></nav>
+  </main>
+
+  <footer class="footer">CAVE © <span id="year">2026</span> · BUENOS AIRES</footer>
+
+  <script src="js/i18n.js?v=5"></script>
+  <script src="js/datos.js?v=5"></script>
+  <script src="js/reproductor.js?v=5"></script>
+  <script src="js/comun.js?v=5"></script>
+  <script src="js/proyecto.js?v=5"></script>
+</body>
+</html>
