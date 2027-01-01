@@ -19,6 +19,13 @@
   - Jaula SmallRig 2938 para ZV-1: 119 x 75 x 38 mm.
   - Feelworld F759: 175 x 130 x 18 mm, pantalla de 7" (16:10).
   - Manija superior SmallRig 3765: 135 de largo, 74 de alto, 24,5 de ancho.
+  - Grip lateral SmallRig (tomé de referencia el mini side handle 2916):
+    100 de alto, 76 de ancho, 42 de profundidad.
+  - Luz LED W140 RGB: 114 de alto, 15 de espesor; el ancho (75) es
+    estimado mirando las fotos.
+
+  "Derecha" e "izquierda" son como vos ves el rig desde atrás, filmando:
+  el grip va del lado de tu mano derecha (-X) y la luz del otro (+X).
 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -43,7 +50,10 @@ function crearMateriales() {
       color: 0x050505, roughness: 0.15, metalness: 0.4,
       emissive: 0x1a1816, emissiveIntensity: 1
     }),
-    bateria: new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.6, metalness: 0.2 })
+    bateria: new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.6, metalness: 0.2 }),
+    // Panel de la luz prendido en blanco frío (~6500K, un blanco apenas azulado)
+    ledFrio: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xE8F0FF, emissiveIntensity: 2.6, roughness: 0.3 }),
+    oled: new THREE.MeshStandardMaterial({ color: 0x050505, emissive: 0x9fb4ff, emissiveIntensity: 0.6 })
   };
 }
 
@@ -190,6 +200,55 @@ function crearSoporteMonitor(mat) {
   return { soporte, alto: 32 };
 }
 
+/* ---------- 5b. Grip lateral SmallRig (a tu derecha) ----------
+   Una plaquita que se atornilla al costado de la jaula con dos perillas,
+   un brazo corto y el mango vertical, que baja más que la cámara. */
+function crearGrip(mat) {
+  const grip = new THREE.Group();
+  grip.name = 'Grip lateral SmallRig';
+  grip.add(caja(4, 50, 30, 1.5, mat.jaula, -2, 8, 0));               // plaquita contra la jaula
+  [22, -6].forEach((y) => grip.add(cilindro(6, 4, mat.metalOscuro, -6, y, 0, 'x'))); // perillas
+  grip.add(caja(14, 16, 30, 3, mat.jaula, -10, 26, 0));              // brazo de arriba
+  grip.add(caja(34, 16, 42, 4, mat.jaula, -31, 30, 0));              // tapa del mango (3 roscas 1/4)
+  [-10, 0, 10].forEach((z) => grip.add(cilindro(2.4, 0.6, mat.agujero, -31, 38.05, z)));
+  grip.add(caja(32, 86, 38, 10, mat.goma, -31, -20, 0));             // mango de goma
+  [-40, -20, 0].forEach((y) => grip.add(caja(1, 3, 30, 0.4, mat.agujero, -47.2, y, 0))); // ranuras del agarre
+  return grip;
+}
+
+/* ---------- 5c. Luz LED W140 (a tu izquierda), prendida en blanco frío ----------
+   El panel mira para adelante (+Z), hacia lo que filmás. Se engancha al
+   costado de la jaula con un brazo corto y una bolita.
+   "foco" es un punto invisible en el centro del panel: camara-3d.js lo usa
+   para poner ahí la luz de verdad de la escena. */
+function crearLuz(mat) {
+  const luz = new THREE.Group();
+  luz.name = 'Luz W140';
+  const W = 75, H = 114, D = 15;
+  const x = 14 + W / 2;                     // el panel queda separado de la jaula
+  luz.add(cilindro(4, 12, mat.metalOscuro, 6, 0, 0, 'x'));          // brazo
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), mat.metalOscuro);
+  bola.position.set(12, 0, 0);
+  luz.add(bola);
+
+  luz.add(caja(W, H, D, 6, mat.cuerpo, x, 0, 0));                   // carcasa negra
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(W - 8, H - 8), mat.ledFrio);
+  panel.position.set(x, 0, D / 2 + 0.2);                            // cara que ilumina
+  luz.add(panel);
+
+  // Atrás: pantallita y botones (como en tu foto)
+  const oled = new THREE.Mesh(new THREE.PlaneGeometry(12, 26), mat.oled);
+  oled.rotation.y = Math.PI;
+  oled.position.set(x + 14, 24, -D / 2 - 0.2);
+  luz.add(oled);
+  [-6, 8, 22].forEach((dx) => luz.add(caja(8, 3, 2, 1, mat.metalOscuro, x + dx - 6, H / 2 - 10, -D / 2 - 0.6)));
+
+  const foco = new THREE.Object3D();
+  foco.position.set(x, 0, D / 2 + 1);
+  luz.add(foco);
+  return { luz, foco };
+}
+
 /* ---------- 6. El monitor Feelworld F759 ----------
    La pantalla mira hacia -Z (hacia el camarógrafo).
    "pantalla" es la textura que se ve encendida (la arma camara-3d.js). */
@@ -246,9 +305,9 @@ export function crearRig({ texturaPantalla = null } = {}) {
   manija.position.set(2, yTecho, zManija);
   rig.add(manija);
 
-  // El soporte va arriba de la barra, cerca del bloque de atrás
+  // El soporte va arriba de la barra, en la punta de adelante
   const { soporte, alto: altoSoporte } = crearSoporteMonitor(mat);
-  const zSoporte = zManija + 30;
+  const zSoporte = zManija + 135 - 22;
   soporte.position.set(2, yTecho + altoManija, zSoporte);
   rig.add(soporte);
 
@@ -259,6 +318,16 @@ export function crearRig({ texturaPantalla = null } = {}) {
   monitor.position.set(2, yTecho + altoManija + altoSoporte, zSoporte);
   monitor.rotation.x = THREE.MathUtils.degToRad(90 - INCLINACION_MONITOR);
   rig.add(monitor);
+
+  // Grip a tu derecha, pegado al costado cerrado de la jaula
+  const grip = crearGrip(mat);
+  grip.position.set(-59.5, 0, 0);
+  rig.add(grip);
+
+  // Luz a tu izquierda, enganchada al parante de adelante de la jaula
+  const { luz, foco } = crearLuz(mat);
+  luz.position.set(59.5, 0, 16);
+  rig.add(luz);
 
   // Centrar: medimos la caja que ocupa todo y lo movemos al medio
   const medida = new THREE.Box3().setFromObject(rig);
@@ -271,5 +340,5 @@ export function crearRig({ texturaPantalla = null } = {}) {
   contenedor.scale.setScalar(0.01);
 
   const alto = (medida.max.y - medida.min.y) * 0.01;
-  return { rig: contenedor, alto, piso: -alto / 2 };
+  return { rig: contenedor, alto, piso: -alto / 2, foco };
 }

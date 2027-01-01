@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { crearRig } from './modelo-rig.js?v=3';
+import { crearRig } from './modelo-rig.js?v=4';
 
 const contenedor = document.getElementById('escena');
 const aviso = document.getElementById('aviso');
@@ -105,8 +105,34 @@ Promise.all([cargarSVG('../img/only.svg'), cargarSVG('../img/cave-neon.svg')])
   .catch(() => { /* si falla, la pantalla queda con el degradé */ });
 
 /* ---------- 4. El rig y su sombra ---------- */
-const { rig, piso } = crearRig({ texturaPantalla });
+const { rig, piso, foco } = crearRig({ texturaPantalla });
 escena.add(rig);
+rig.updateMatrixWorld(true);
+
+/* La luz W140 prendida: una luz de verdad apenas delante del panel, blanca
+   fría. Ilumina las partes del rig que tiene cerca y el piso de adelante. */
+const posLuz = foco.getWorldPosition(new THREE.Vector3());
+const luzLed = new THREE.PointLight(0xE3ECFF, 2.2, 4, 2);
+luzLed.position.copy(posLuz).add(new THREE.Vector3(0, 0, 0.12));
+escena.add(luzLed);
+
+// Mancha de luz fría en el piso, delante del panel (un degradé, no cuesta nada)
+const lienzoLuz = document.createElement('canvas');
+lienzoLuz.width = lienzoLuz.height = 256;
+const cl = lienzoLuz.getContext('2d');
+const gl = cl.createRadialGradient(128, 128, 0, 128, 128, 128);
+gl.addColorStop(0, 'rgba(225,235,255,0.22)');
+gl.addColorStop(1, 'rgba(225,235,255,0)');
+cl.fillStyle = gl;
+cl.fillRect(0, 0, 256, 256);
+const manchaLuz = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.6, 2.4),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lienzoLuz), transparent: true,
+    depthWrite: false, blending: THREE.AdditiveBlending })
+);
+manchaLuz.rotation.x = -Math.PI / 2;
+manchaLuz.position.set(posLuz.x, piso + 0.001, posLuz.z + 1.1);
+escena.add(manchaLuz);
 
 // Sombra: un círculo difuminado abajo (mucho más liviano que sombras reales)
 const lienzoSombra = document.createElement('canvas');
@@ -118,7 +144,7 @@ gs.addColorStop(1, 'rgba(0,0,0,0)');
 cs.fillStyle = gs;
 cs.fillRect(0, 0, 256, 256);
 const sombra = new THREE.Mesh(
-  new THREE.PlaneGeometry(3, 3),
+  new THREE.PlaneGeometry(3.6, 3.6),
   new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lienzoSombra), transparent: true, depthWrite: false })
 );
 sombra.rotation.x = -Math.PI / 2;
@@ -129,7 +155,8 @@ escena.add(sombra);
    OrbitControls mueve la cámara alrededor del rig cuando arrastrás.
    - enablePan: false → no se puede correr de lugar, solo girar.
    - Zoom con la ruedita o pellizcando, con un mínimo y un máximo.
-   - No deja mirar desde abajo del piso.
+   - Se gira para los costados y también de arriba hacia abajo, con un
+     tope para que no quede dado vuelta.
    - autoRotate: gira solo. Cuando lo tocás se frena y a los 3 segundos
      de soltarlo vuelve a girar. */
 const controles = new OrbitControls(camara, renderer.domElement);
@@ -137,9 +164,9 @@ controles.enableDamping = true;      // frena suave, como con inercia
 controles.dampingFactor = 0.08;
 controles.enablePan = false;
 controles.minDistance = 3.5;
-controles.maxDistance = 12;
-controles.minPolarAngle = 0.25;
-controles.maxPolarAngle = Math.PI * 0.58;
+controles.maxDistance = 14;
+controles.minPolarAngle = 0.08;             // casi desde arriba
+controles.maxPolarAngle = Math.PI * 0.86;   // y un poco desde abajo, sin darse vuelta
 controles.autoRotate = true;
 controles.autoRotateSpeed = 1.4;
 
@@ -161,14 +188,14 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
 /* ---------- 6. Tamaño de pantalla ----------
    Calcula a qué distancia poner la cámara para que el rig entre entero
-   (3,4 de alto y 2,5 de ancho, contando que gira). En el celular parado
+   (3,6 de alto y 3,1 de ancho, contando que gira). En el celular parado
    la pantalla es angosta, así que la cámara se aleja más. */
 function ajustarTamanio() {
   const w = contenedor.clientWidth, h = contenedor.clientHeight;
   renderer.setSize(w, h);
   camara.aspect = w / h;
   const tan = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
-  const distancia = Math.max(3.4, 2.5 / camara.aspect) / (2 * tan);
+  const distancia = Math.max(3.6, 3.1 / camara.aspect) / (2 * tan);
   if (!ajustarTamanio.listo) {
     camara.position.set(-0.55, 0.32, 0.78).normalize().multiplyScalar(distancia);
     ajustarTamanio.listo = true;
