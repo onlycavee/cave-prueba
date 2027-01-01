@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { crearRig } from './modelo-rig.js?v=4';
+import { crearRig } from './modelo-rig.js?v=5';
 
 const contenedor = document.getElementById('escena');
 const aviso = document.getElementById('aviso');

@@ -33,6 +33,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 /* Inclinación del monitor respecto del piso (90 = derecho, parado) */
 export const INCLINACION_MONITOR = 75;
 
+/* Dónde está el puente de la jaula (y la manija encima), en mm desde el centro */
+const X_PUENTE = 46;
+
 /* ---------- 1. Materiales: de qué "está hecha" cada parte ----------
    color = el color base · roughness = qué tan mate (1) o brillante (0)
    metalness = qué tan metálico se ve (refleja la luz como metal) */
@@ -40,12 +43,14 @@ function crearMateriales() {
   return {
     cuerpo: new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.5, metalness: 0.15 }),
     goma: new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.9, metalness: 0 }),
+    cuerpoBrillo: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.28, metalness: 0.3 }),
+    pelo: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }),
     jaula: new THREE.MeshStandardMaterial({ color: 0x404046, roughness: 0.35, metalness: 0.6 }),
     metalOscuro: new THREE.MeshStandardMaterial({ color: 0x5a5a61, roughness: 0.28, metalness: 0.8 }),
     agujero: new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1, metalness: 0 }),
     vidrio: new THREE.MeshStandardMaterial({ color: 0x06070a, roughness: 0.04, metalness: 1 }),
     rojo: new THREE.MeshStandardMaterial({ color: 0xE10600, roughness: 0.4, metalness: 0.1 }),
-    luzRoja: new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xE10600, emissiveIntensity: 2.2 }),
+    luzRoja: new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xE10600, emissiveIntensity: 1.6 }),
     pantallaChica: new THREE.MeshStandardMaterial({
       color: 0x050505, roughness: 0.15, metalness: 0.4,
       emissive: 0x1a1816, emissiveIntensity: 1
@@ -77,33 +82,157 @@ function cilindro(radio, alto, mat, x = 0, y = 0, z = 0, eje = 'y', radioAbajo =
 }
 
 /* ---------- 3. La Sony ZV-1 ----------
-   Centro de la cámara en (0, 0, 0). Frente del cuerpo en z = +15. */
+   Centro de la cámara en (0, 0, 0). Frente del cuerpo en z = +15.
+   Armada mirando tu foto del frente: agarre vertical a la izquierda,
+   lente grande un poco a la derecha, luz piloto arriba a la izquierda del
+   lente y el peludo (deadcat) arriba, sobre el micrófono. */
+
+// Números al azar pero siempre los mismos, para que el pelo del deadcat
+// quede igual cada vez que se carga la página.
+function azarFijo(semilla) {
+  let s = semilla;
+  return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+}
+
+// Dibuja en un lienzo (canvas) y lo devuelve como textura.
+// En Node (cuando pruebo el modelo sin navegador) no hay lienzo: devuelve null.
+function texturaDibujada(ancho, alto, dibujar) {
+  if (typeof document === 'undefined') return null;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = ancho; lienzo.height = alto;
+  const ctx = lienzo.getContext('2d');
+  const tex = new THREE.CanvasTexture(lienzo);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const pintar = () => { ctx.clearRect(0, 0, ancho, alto); dibujar(ctx); tex.needsUpdate = true; };
+  pintar();
+  // Cuando termina de cargar la tipografía, lo vuelve a dibujar con ella
+  if (document.fonts) document.fonts.ready.then(pintar);
+  return tex;
+}
+
+// Aro del lente con el texto de la focal y la apertura, en curva
+function texturaAroLente() {
+  return texturaDibujada(1024, 1024, (ctx) => {
+    ctx.fillStyle = '#0d0d0e';
+    ctx.fillRect(0, 0, 1024, 1024);
+    const texto = '1.8-2.8/9.4-25.7';
+    ctx.fillStyle = '#e8e6e2';
+    ctx.font = '600 44px Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const radio = 440;                       // dónde cae el texto dentro del aro
+    const paso = 0.07;                       // separación entre letras (en ángulo)
+    const inicio = Math.PI * 0.32;           // abajo a la derecha...
+    [...texto].forEach((letra, k) => {       // ...y sube por el lado derecho
+      const a = inicio - k * paso;
+      ctx.save();
+      ctx.translate(512 + Math.cos(a) * radio, 512 + Math.sin(a) * radio);
+      ctx.rotate(a - Math.PI / 2);          // cada letra siguiendo la curva
+      ctx.fillText(letra, 0, 0);
+      ctx.restore();
+    });
+  });
+}
+
+// Tu marca en plateado, en el lugar donde la cámara tiene su logo
+function texturaMarca() {
+  return texturaDibujada(512, 128, (ctx) => {
+    ctx.fillStyle = '#d9d9dc';
+    ctx.font = '500 92px "JetBrains Mono", ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CAVE', 256, 68);
+  });
+}
+
+// El peludo: una "almohada" gris con cientos de pelitos encima
+function crearDeadcat(mat) {
+  const deadcat = new THREE.Group();
+  deadcat.name = 'Deadcat';
+  const rx = 27, ry = 9, rz = 11;            // medio ancho, medio alto, media profundidad
+
+  const base = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16), mat.pelo);
+  base.scale.set(rx, ry, rz);
+  deadcat.add(base);
+
+  // Cada pelito es un conito finito. Con InstancedMesh el navegador dibuja
+  // los 1400 de una sola vez, así no se pone lento.
+  const cantidad = 1400;
+  const pelos = new THREE.InstancedMesh(new THREE.ConeGeometry(0.55, 1, 3), mat.pelo, cantidad);
+  const azar = azarFijo(7);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), arriba = new THREE.Vector3(0, 1, 0);
+  const color = new THREE.Color();
+  let k = 0;
+  while (k < cantidad) {
+    // un punto al azar sobre la superficie (sin la parte de abajo, que apoya)
+    const u = new THREE.Vector3(azar() * 2 - 1, azar() * 2 - 1, azar() * 2 - 1);
+    if (u.lengthSq() > 1 || u.lengthSq() < 0.01) continue;
+    u.normalize();
+    if (u.y < -0.35) continue;
+    const punto = new THREE.Vector3(u.x * rx, u.y * ry, u.z * rz);
+    const normal = new THREE.Vector3(u.x / rx, u.y / ry, u.z / rz).normalize();
+    const dir = normal.add(new THREE.Vector3(azar() - 0.5, azar() - 0.5, azar() - 0.5).multiplyScalar(0.9)).normalize();
+    const largo = 4 + azar() * 5;
+    q.setFromUnitVectors(arriba, dir);
+    m.compose(punto.addScaledVector(dir, largo / 2 - 1), q, new THREE.Vector3(1, largo, 1));
+    pelos.setMatrixAt(k, m);
+    const g = 0.16 + azar() * 0.14;          // grises distintos, como pelo de verdad
+    pelos.setColorAt(k, color.setRGB(g, g * 1.03, g * 1.03));
+    k++;
+  }
+  deadcat.add(pelos);
+  return deadcat;
+}
+
 function crearZV1(mat) {
   const zv1 = new THREE.Group();
   zv1.name = 'ZV-1';
 
-  // Cuerpo: 106 de ancho, 60 de alto, 30 de profundidad (sin lente)
-  zv1.add(caja(105.5, 60, 30, 5, mat.cuerpo));
+  // Cuerpo: 106 de ancho, 60 de alto, 30 de profundidad (sin lente),
+  // con las esquinas bien redondeadas como la real
+  zv1.add(caja(105.5, 60, 30, 8, mat.cuerpo));
 
-  // Agarre de goma en el frente, del lado de la mano derecha
-  zv1.add(caja(16, 48, 6, 2.5, mat.goma, -40, -2, 16));
+  // Agarre vertical en relieve, a la izquierda mirando de frente
+  zv1.add(caja(17, 44, 7, 3.4, mat.goma, -44.5, -4.5, 16.5));
 
-  // Lente: aro fijo, tubo que sale y el vidrio al centro
-  const lx = 8, ly = -2;
-  zv1.add(cilindro(25, 7, mat.metalOscuro, lx, ly, 18.5, 'z'));     // aro
-  zv1.add(cilindro(21, 9, mat.cuerpo, lx, ly, 26, 'z'));            // tubo
-  zv1.add(cilindro(19, 1.2, mat.metalOscuro, lx, ly, 30.6, 'z'));   // borde del tubo
-  zv1.add(cilindro(13, 1, mat.vidrio, lx, ly, 30.9, 'z'));          // vidrio
+  // Lente (centro un poco a la derecha y abajo del medio del cuerpo)
+  const lx = 7.5, ly = -2.5;
+  zv1.add(cilindro(29, 2, mat.cuerpo, lx, ly, 16, 'z'));             // aro grande que sale del cuerpo
+  const aro = new THREE.Mesh(
+    new THREE.RingGeometry(20, 28.2, 96),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, map: texturaAroLente(), roughness: 0.45, metalness: 0.2 })
+  );
+  if (!aro.material.map) aro.material.color.set(0x0d0d0e);
+  aro.position.set(lx, ly, 17.05);
+  zv1.add(aro);                                                      // cara del aro con el texto
+  zv1.add(cilindro(20, 5, mat.cuerpoBrillo, lx, ly, 19.5, 'z'));     // tubo interno
+  zv1.add(cilindro(17.6, 0.8, mat.metalOscuro, lx, ly, 22.1, 'z'));  // borde del vidrio
+  zv1.add(cilindro(17, 0.6, mat.vidrio, lx, ly, 22.3, 'z'));         // vidrio
+  zv1.add(caja(22, 18, 0.4, 3, mat.agujero, lx, ly + 0.5, 22.6));    // ventana oscura del lente
 
-  // Luz piloto roja del frente (la "tally" que avisa que graba)
-  zv1.add(cilindro(1.6, 1, mat.luzRoja, 40, 20, 15.3, 'z'));
+  // Luz piloto (tally), arriba a la izquierda del lente
+  zv1.add(cilindro(1.4, 1, mat.luzRoja, -16, 24, 15.3, 'z'));
 
-  // Arriba: rejilla del micrófono, botón rojo de grabar, disparador y encendido
-  zv1.add(caja(24, 3, 12, 1.2, mat.goma, 30, 31, 3));
-  zv1.add(cilindro(4, 2.4, mat.rojo, -24, 31, 2));                  // REC
-  zv1.add(cilindro(7.5, 2.2, mat.metalOscuro, -40, 31, 3));         // palanca de zoom
-  zv1.add(cilindro(5, 3.4, mat.cuerpo, -40, 31.6, 3));              // disparador
-  zv1.add(cilindro(3, 1.6, mat.metalOscuro, -12, 30.6, 2));         // encendido
+  // Tu marca, donde la cámara tiene su logo (arriba a la derecha)
+  const texMarca = texturaMarca();
+  if (texMarca) {
+    const marca = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.5),
+      new THREE.MeshStandardMaterial({ map: texMarca, transparent: true, metalness: 0.7, roughness: 0.3 }));
+    marca.position.set(38, 22, 15.05);
+    zv1.add(marca);
+  }
+
+  // Arriba: palanca de zoom con disparador (adelante a la izquierda),
+  // botón rojo de grabar y encendido atrás, y el deadcat en el centro
+  zv1.add(cilindro(7.5, 2.2, mat.metalOscuro, -33, 31, 6));         // palanca de zoom
+  zv1.add(caja(4, 2.5, 3, 0.8, mat.metalOscuro, -33, 31.4, 14));    // pestañita de la palanca
+  zv1.add(cilindro(5, 3.4, mat.cuerpo, -33, 31.6, 6));              // disparador
+  zv1.add(cilindro(4, 2.4, mat.rojo, -41, 31, -7));                 // REC
+  zv1.add(cilindro(3, 1.6, mat.metalOscuro, -28, 30.6, -8));        // encendido
+  const deadcat = crearDeadcat(mat);
+  deadcat.position.set(5, 36, 0);
+  zv1.add(deadcat);
 
   // Atrás: pantalla de 3" rebatible (bisagra del lado izquierdo mirando de atrás)
   zv1.add(caja(74, 50, 5, 2, mat.cuerpo, 8, 0, -17.5));
@@ -131,10 +260,11 @@ function crearJaula(mat) {
   // Base (donde va la rosca del trípode)
   jaula.add(caja(W, grosor, D, 2, mat.jaula, 0, yAbajo, 0));
 
-  // Techo: riel de adelante, riel de atrás y puente central
+  // Techo: riel de adelante, riel de atrás y un puente del lado derecho
+  // (mirando de frente), así el deadcat queda libre en el medio
   jaula.add(caja(W, grosor, 6, 2, mat.jaula, 0, yArriba, D / 2 - 3));
   jaula.add(caja(W, grosor, 6, 2, mat.jaula, 0, yArriba, -D / 2 + 3));
-  jaula.add(caja(36, grosor, D, 2, mat.jaula, 2, yArriba, 0));
+  jaula.add(caja(26, grosor, D, 2, mat.jaula, X_PUENTE, yArriba, 0));
 
   // Costado del agarre: placa cerrada con la ranura para la correa
   jaula.add(caja(grosor, H, D, 2, mat.jaula, -W / 2 + grosor / 2, 0, 0));
@@ -302,20 +432,20 @@ export function crearRig({ texturaPantalla = null } = {}) {
   // La manija se atornilla arriba de la jaula, con la barra hacia adelante
   const { manija, alto: altoManija } = crearManija(mat);
   const zManija = -22;                       // dónde queda la parte de atrás de la manija
-  manija.position.set(2, yTecho, zManija);
+  manija.position.set(X_PUENTE, yTecho, zManija);
   rig.add(manija);
 
   // El soporte va arriba de la barra, en la punta de adelante
   const { soporte, alto: altoSoporte } = crearSoporteMonitor(mat);
   const zSoporte = zManija + 135 - 22;
-  soporte.position.set(2, yTecho + altoManija, zSoporte);
+  soporte.position.set(X_PUENTE, yTecho + altoManija, zSoporte);
   rig.add(soporte);
 
   // El monitor va arriba del soporte, INCLINADO: 75° respecto del piso,
   // o sea, tirado 15° hacia atrás para que la pantalla mire un poco
   // hacia arriba, a tus ojos. Se gira desde su borde de abajo.
   const monitor = crearMonitor(mat, 0, texturaPantalla);
-  monitor.position.set(2, yTecho + altoManija + altoSoporte, zSoporte);
+  monitor.position.set(X_PUENTE, yTecho + altoManija + altoSoporte, zSoporte);
   monitor.rotation.x = THREE.MathUtils.degToRad(90 - INCLINACION_MONITOR);
   rig.add(monitor);
 
