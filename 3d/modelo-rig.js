@@ -1,8 +1,9 @@
 /*
   CAVE · modelo 3D del rig
   ========================
-  Acá se ARMA el rig pieza por pieza: la Sony ZV-1, la jaula SmallRig
-  y el monitor Feelworld F759 arriba, con su rótula.
+  Acá se ARMA el rig pieza por pieza: la Sony ZV-1, la jaula SmallRig,
+  la manija SmallRig 3765 con el monitor Feelworld FW759, el grip lateral
+  y la luz LED W140.
 
   Cómo está pensado:
   - Todo se mide en MILÍMETROS, con las medidas reales de cada equipo.
@@ -17,7 +18,7 @@
   Medidas usadas:
   - Sony ZV-1: 106 x 60 x 44 mm (con el lente guardado).
   - Jaula SmallRig 2938 para ZV-1: 119 x 75 x 38 mm.
-  - Feelworld F759: 175 x 130 x 18 mm, pantalla de 7" (16:10).
+  - Feelworld FW759: 175 x 130 x 18 mm, pantalla de 7" (16:10).
   - Manija superior SmallRig 3765: 135 de largo, 74 de alto, 24,5 de ancho.
   - Grip lateral SmallRig (tomé de referencia el mini side handle 2916):
     100 de alto, 76 de ancho, 42 de profundidad.
@@ -38,24 +39,85 @@ const X_PUENTE = 46;
 
 /* ---------- 1. Materiales: de qué "está hecha" cada parte ----------
    color = el color base · roughness = qué tan mate (1) o brillante (0)
-   metalness = qué tan metálico se ve (refleja la luz como metal) */
+   metalness = qué tan metálico se ve (refleja la luz como metal)
+
+   Para que no parezcan de plástico liso de juguete, cada material tiene un
+   "relieve" (normalMap): un dibujo de puntitos que le dice a la luz que la
+   superficie no es perfectamente lisa. No agrega piezas, solo cambia cómo
+   rebota la luz: la goma se ve granulada, el aluminio mecanizado, etc. */
+
+// Dibuja un relieve al azar en un lienzo y lo convierte en normalMap.
+// grano = tamaño de los puntitos (px) · fuerza = qué tan marcado se ve.
+function mapaRelieve(grano, fuerza, semilla, repetir) {
+  if (typeof document === 'undefined') return null;   // en Node no hay lienzo
+  const N = 256, azar = azarFijo(semilla);
+  const g = Math.max(2, Math.round(N / grano));
+  const red = Array.from({ length: g * g }, () => azar());
+  const alto = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const fx = x / N * g, fy = y / N * g, x0 = Math.floor(fx), y0 = Math.floor(fy);
+    const tx = fx - x0, ty = fy - y0, v = (a, b) => red[((b % g) * g) + (a % g)];
+    alto[y * N + x] = (v(x0, y0) * (1 - tx) + v(x0 + 1, y0) * tx) * (1 - ty)
+                    + (v(x0, y0 + 1) * (1 - tx) + v(x0 + 1, y0 + 1) * tx) * ty;
+  }
+  const lienzo = document.createElement('canvas');
+  lienzo.width = lienzo.height = N;
+  const ctx = lienzo.getContext('2d');
+  const img = ctx.createImageData(N, N);
+  const h = (x, y) => alto[((y + N) % N) * N + ((x + N) % N)];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (h(x + 1, y) - h(x - 1, y)) * fuerza, dy = (h(x, y + 1) - h(x, y - 1)) * fuerza;
+    const l = Math.hypot(dx, dy, 1), k = (y * N + x) * 4;
+    img.data[k] = (-dx / l * 0.5 + 0.5) * 255;
+    img.data[k + 1] = (dy / l * 0.5 + 0.5) * 255;
+    img.data[k + 2] = (1 / l * 0.5 + 0.5) * 255;
+    img.data[k + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(lienzo);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repetir, repetir);
+  return tex;
+}
+
 function crearMateriales() {
+  const granoFino = mapaRelieve(2, 1.2, 11, 3);        // plástico y pintura de la cámara
+  const granoGoma = mapaRelieve(5, 3.5, 23, 3);        // goma de los agarres
+  const mecanizado = mapaRelieve(1.2, 0.5, 37, 4);     // aluminio anodizado
+  const conRelieve = (m, mapa, escala) => {
+    if (mapa) { m.normalMap = mapa; m.normalScale.set(escala, escala); }
+    return m;
+  };
   return {
-    cuerpo: new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.5, metalness: 0.15 }),
-    goma: new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.9, metalness: 0 }),
-    cuerpoBrillo: new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.28, metalness: 0.3 }),
+    // Cuerpo de la ZV-1: negro satinado, apenas texturado
+    cuerpo: conRelieve(new THREE.MeshPhysicalMaterial({
+      color: 0x1d1d1f, roughness: 0.48, metalness: 0.2, clearcoat: 0.25, clearcoatRoughness: 0.5
+    }), granoFino, 0.35),
+    // Plástico mate (carcasas del monitor y de la luz)
+    plastico: conRelieve(new THREE.MeshStandardMaterial({ color: 0x1a1a1b, roughness: 0.62, metalness: 0.05 }), granoFino, 0.5),
+    // Goma: casi no refleja y tiene grano
+    goma: conRelieve(new THREE.MeshStandardMaterial({ color: 0x141415, roughness: 0.92, metalness: 0 }), granoGoma, 0.8),
+    cuerpoBrillo: new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.25, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
     pelo: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }),
-    jaula: new THREE.MeshStandardMaterial({ color: 0x404046, roughness: 0.35, metalness: 0.6 }),
-    metalOscuro: new THREE.MeshStandardMaterial({ color: 0x5a5a61, roughness: 0.28, metalness: 0.8 }),
-    agujero: new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1, metalness: 0 }),
-    vidrio: new THREE.MeshStandardMaterial({ color: 0x06070a, roughness: 0.04, metalness: 1 }),
-    rojo: new THREE.MeshStandardMaterial({ color: 0xE10600, roughness: 0.4, metalness: 0.1 }),
-    luzRoja: new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xE10600, emissiveIntensity: 1.6 }),
-    pantallaChica: new THREE.MeshStandardMaterial({
-      color: 0x050505, roughness: 0.15, metalness: 0.4,
-      emissive: 0x1a1816, emissiveIntensity: 1
+    // Aluminio anodizado negro de la jaula, la manija y el grip
+    jaula: conRelieve(new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.34, metalness: 0.85 }), mecanizado, 0.25),
+    // Metal de perillas, bolas y zapatas: un poco más claro y pulido
+    metalOscuro: conRelieve(new THREE.MeshStandardMaterial({ color: 0x4a4a50, roughness: 0.22, metalness: 0.95 }), mecanizado, 0.15),
+    agujero: new THREE.MeshStandardMaterial({ color: 0x030303, roughness: 1, metalness: 0 }),
+    // Vidrio del lente: negro, muy pulido, con el brillo verdoso/violeta
+    // del tratamiento antirreflejo (iridescence)
+    vidrio: new THREE.MeshPhysicalMaterial({
+      color: 0x000000, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02,
+      iridescence: 0.9, iridescenceIOR: 1.5, iridescenceThicknessRange: [180, 420], envMapIntensity: 1.6
     }),
-    bateria: new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.6, metalness: 0.2 }),
+    rojo: new THREE.MeshStandardMaterial({ color: 0xC00500, roughness: 0.35, metalness: 0.1 }),
+    luzRoja: new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xE10600, emissiveIntensity: 1.6 }),
+    // Pantalla de la ZV-1: vidrio con reflejo y una imagen muy tenue
+    pantallaChica: new THREE.MeshPhysicalMaterial({
+      color: 0x000000, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
+      emissive: 0x141312, emissiveIntensity: 1
+    }),
+    bateria: conRelieve(new THREE.MeshStandardMaterial({ color: 0x202023, roughness: 0.55, metalness: 0.1 }), granoFino, 0.4),
     // Panel de la luz prendido en blanco frío (~6500K, un blanco apenas azulado)
     ledFrio: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xE8F0FF, emissiveIntensity: 2.6, roughness: 0.3 }),
     oled: new THREE.MeshStandardMaterial({ color: 0x050505, emissive: 0x9fb4ff, emissiveIntensity: 0.6 })
@@ -228,7 +290,11 @@ function crearZV1(mat) {
   zv1.add(cilindro(7.5, 2.2, mat.metalOscuro, -33, 31, 6));         // palanca de zoom
   zv1.add(caja(4, 2.5, 3, 0.8, mat.metalOscuro, -33, 31.4, 14));    // pestañita de la palanca
   zv1.add(cilindro(5, 3.4, mat.cuerpo, -33, 31.6, 6));              // disparador
-  zv1.add(cilindro(4, 2.4, mat.rojo, -41, 31, -7));                 // REC
+  zv1.add(cilindro(4.2, 2.4, mat.cuerpoBrillo, -41, 31.2, -7));     // botón de grabar (MOVIE)
+  const anilloRec = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.45, 8, 40), mat.rojo);
+  anilloRec.rotation.x = Math.PI / 2;
+  anilloRec.position.set(-41, 32.3, -7);
+  zv1.add(anilloRec);                                                // aro rojo del botón
   zv1.add(cilindro(3, 1.6, mat.metalOscuro, -28, 30.6, -8));        // encendido
   const deadcat = crearDeadcat(mat);
   deadcat.position.set(5, 36, 0);
@@ -240,9 +306,13 @@ function crearZV1(mat) {
   zv1.add(lcd);
   zv1.add(cilindro(2.5, 46, mat.metalOscuro, 46, 0, -17.5));        // bisagra
 
-  // Atrás: ruedita de control del lado del agarre
-  zv1.add(cilindro(9, 2, mat.metalOscuro, -38, -8, -15.8, 'z'));
-  zv1.add(cilindro(4, 2.4, mat.cuerpo, -38, -8, -16, 'z'));
+  // Atrás, del lado del agarre: ruedita de control con botón al centro,
+  // botones MENU y Fn arriba, y dos abajo; apoyo de goma para el pulgar
+  zv1.add(cilindro(9, 2, mat.metalOscuro, -40, -6, -15.8, 'z'));
+  zv1.add(cilindro(4.2, 2.4, mat.cuerpoBrillo, -40, -6, -16, 'z'));
+  [[-46, 10], [-34, 10], [-46, -22], [-34, -22]].forEach(([x, y]) =>
+    zv1.add(cilindro(2.6, 1.4, mat.cuerpoBrillo, x, y, -15.5, 'z')));
+  zv1.add(caja(16, 9, 2, 1, mat.goma, -43, 20, -15.6));             // apoyo del pulgar
 
   // Punto invisible en el centro del lente: la escena gira alrededor de él
   const centroLente = new THREE.Object3D();
@@ -367,7 +437,7 @@ function crearLuz(mat) {
   bola.position.set(12, 0, 0);
   luz.add(bola);
 
-  luz.add(caja(W, H, D, 6, mat.cuerpo, x, 0, 0));                   // carcasa negra
+  luz.add(caja(W, H, D, 6, mat.plastico, x, 0, 0));                 // carcasa negra
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(W - 8, H - 8), mat.ledFrio);
   panel.position.set(x, 0, D / 2 + 0.2);                            // cara que ilumina
   luz.add(panel);
@@ -385,41 +455,61 @@ function crearLuz(mat) {
   return { luz, foco };
 }
 
-/* ---------- 6. El monitor Feelworld F759 ----------
+/* ---------- 6. El monitor Feelworld FW759 ----------
    La pantalla mira hacia -Z (hacia el camarógrafo).
-   "pantalla" es la textura que se ve encendida (la arma camara-3d.js). */
+   "texturaPantalla" es la imagen encendida (la arma camara-3d.js).
+   Detalles del FW759: carcasa de plástico mate de 17,8 mm, pantalla de 7"
+   con marco negro, botón de encendido y luz piloto en el frente, fila de
+   botones arriba (MODE, <, >, MENU, F1 a F4), entradas en un costado
+   (HDMI, AV, auricular, DC y USB), rosca de 1/4" abajo y atrás la placa
+   para baterías tipo NP-F (en la caja viene una NP-F550). */
 function crearMonitor(mat, yBase, texturaPantalla) {
   const monitor = new THREE.Group();
-  monitor.name = 'Feelworld F759';
+  monitor.name = 'Feelworld FW759';
   const W = 175.3, H = 129.5, D = 17.8;
   const yc = yBase + H / 2;
+  const frente = -D / 2;                   // cara de la pantalla
+  const yPantalla = yc + 8;
 
-  // Carcasa
-  monitor.add(caja(W, H, D, 7, mat.cuerpo, 0, yc, 0));
+  // Carcasa con bordes redondeados y un escalón fino alrededor del frente
+  monitor.add(caja(W, H, D, 7, mat.plastico, 0, yc, 0));
+  monitor.add(caja(W - 4, H - 4, 1.2, 5, mat.goma, 0, yc, frente - 0.2));
 
-  // Pantalla de 7" (151 x 94 mm)
-  const matPantalla = new THREE.MeshStandardMaterial({
-    color: 0x000000, roughness: 0.12, metalness: 0.2,
+  // Pantalla de 7" (151 x 94 mm) bajo un vidrio que refleja el estudio
+  const matPantalla = new THREE.MeshPhysicalMaterial({
+    color: 0x000000, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
     emissive: 0xffffff, emissiveIntensity: texturaPantalla ? 1 : 0.02,
     emissiveMap: texturaPantalla || null
   });
   const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(151, 94), matPantalla);
   pantalla.rotation.y = Math.PI;           // que mire hacia atrás (-Z)
-  pantalla.position.set(0, yc + 6, -D / 2 - 0.3);
+  pantalla.position.set(0, yPantalla, frente - 1.05);
   monitor.add(pantalla);
+  monitor.add(caja(155, 98, 0.6, 1, mat.agujero, 0, yPantalla, frente - 0.65)); // borde negro del panel
 
-  // Marco fino alrededor de la pantalla
-  monitor.add(caja(157, 100, 1, 1, mat.goma, 0, yc + 6, -D / 2 - 0.1));
+  // Frente, abajo a la derecha (mirando la pantalla): encendido y luz piloto
+  monitor.add(cilindro(3.4, 1.6, mat.cuerpoBrillo, -70, yc - 52, frente - 1.2, 'z'));
+  monitor.add(cilindro(1, 0.8, mat.luzRoja, -60, yc - 52, frente - 1, 'z'));
 
-  // Botonera abajo de la pantalla
-  for (let i = 0; i < 5; i++) {
-    monitor.add(caja(9, 4, 2, 1, mat.metalOscuro, -46 + i * 14, yc - 50, -D / 2 - 0.6));
+  // Arriba: fila de 8 botones (MODE, <, >, MENU, F1, F2, F3, F4)
+  for (let k = 0; k < 8; k++) {
+    monitor.add(caja(10, 2.4, 6, 1, mat.cuerpoBrillo, -60 + k * 15, yc + H / 2 + 0.9, -1.5));
   }
-  monitor.add(cilindro(1.2, 1, mat.luzRoja, 60, yc - 50, -D / 2 - 0.4, 'z'));  // luz de encendido
 
-  // Atrás (mirando al frente del rig): placa y batería NP-F
-  monitor.add(caja(80, 46, 5, 2, mat.goma, 0, yc + 4, D / 2 + 2.5));
-  monitor.add(caja(70, 38, 40, 3, mat.bateria, 0, yc + 4, D / 2 + 25));
+  // Costado derecho (mirando la pantalla): entradas
+  const xLado = -W / 2 - 0.1;
+  monitor.add(caja(0.8, 5, 15, 0.3, mat.agujero, xLado, yc + 30, -1));      // HDMI
+  [[yc + 14, 3], [yc + 2, 2.2], [yc - 10, 3]].forEach(([y, r]) =>            // AV, auricular, DC
+    monitor.add(cilindro(r, 0.8, mat.agujero, xLado, y, -1, 'x')));
+  monitor.add(caja(0.8, 3, 9, 0.3, mat.agujero, xLado, yc - 22, -1));       // USB
+
+  // Rosca de 1/4" en cada costado (y la de abajo queda tapada por el soporte)
+  [-1, 1].forEach((lado) => monitor.add(cilindro(2.6, 0.8, mat.agujero, lado * (W / 2 + 0.1), yc - 40, 0, 'x')));
+
+  // Atrás (mirando al frente del rig): placa NP-F y batería NP-F550
+  monitor.add(caja(74, 46, 5, 2, mat.plastico, 0, yc + 4, D / 2 + 2.5));
+  monitor.add(caja(70, 38, 20, 3, mat.bateria, 0, yc + 4, D / 2 + 15));
+  monitor.add(caja(50, 0.6, 14, 0.2, mat.agujero, 0, yc + 23.1, D / 2 + 15)); // unión de la batería
 
   return monitor;
 }

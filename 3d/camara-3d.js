@@ -13,8 +13,7 @@
 */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { crearRig } from './modelo-rig.js?v=6';
+import { crearRig } from './modelo-rig.js?v=7';
 
 const contenedor = document.getElementById('escena');
 const aviso = document.getElementById('aviso');
@@ -32,32 +31,53 @@ try {
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;   // luces más de "cine"
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.0;
 contenedor.appendChild(renderer.domElement);
 
 /* ---------- 2. Escena, cámara virtual y luces ---------- */
 const escena = new THREE.Scene();
 
-// Un "cuarto" invisible que solo sirve para que los metales reflejen algo
+/* Estudio de foto de producto (invisible): un cuarto negro con tres
+   "softboxes" blancos y una tira roja atrás. No se ve, pero es lo que
+   reflejan el metal, el vidrio y el plástico: por eso aparecen esos
+   brillos largos en los bordes y un reflejo rojo chiquito. El resto del
+   cuarto es negro, así los negros quedan profundos. */
+function crearEstudio() {
+  const estudio = new THREE.Scene();
+  estudio.add(new THREE.Mesh(new THREE.BoxGeometry(14, 10, 14),
+    new THREE.MeshBasicMaterial({ color: 0x020202, side: THREE.BackSide })));
+  const panel = (w, h, brillo, color, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(brillo), side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    estudio.add(m);
+  };
+  panel(5, 3, 8, 0xffffff, -1, 4.8, 2);      // softbox grande arriba, un poco adelante
+  panel(1, 5, 5, 0xf4f6ff, -6, 0.5, 1.5);    // tira alta a la izquierda
+  panel(1, 5, 2.5, 0xffffff, 5.5, 0.5, -3);  // tira de recorte atrás a la derecha
+  panel(4, 0.6, 4, 0xE10600, 0, 1.2, -6.5);  // tira roja atrás: el acento rojo
+  return estudio;
+}
 const pmrem = new THREE.PMREMGenerator(renderer);
-escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+escena.environment = pmrem.fromScene(crearEstudio(), 0.03).texture;
 escena.environmentIntensity = 1.0;
 
 // Cámara virtual: 30° de ángulo, como un tele corto (deforma poco)
 const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
 // Luz principal blanca, arriba y adelante a la izquierda
-const luzPrincipal = new THREE.DirectionalLight(0xfff4ea, 6);
+const luzPrincipal = new THREE.DirectionalLight(0xfff4ea, 4.5);
 luzPrincipal.position.set(-3, 4, 4);
 escena.add(luzPrincipal);
 
 // Contraluz roja desde atrás: dibuja el borde del rig sobre el negro
-const contraluz = new THREE.DirectionalLight(0xE10600, 4);
+const contraluz = new THREE.DirectionalLight(0xE10600, 3);
 contraluz.position.set(3, 2, -4);
 escena.add(contraluz);
 
-// Relleno muy suave del otro lado, para que las sombras no sean negro puro
-const relleno = new THREE.DirectionalLight(0xb8c4d6, 1.5);
+// Relleno muy suave del otro lado: apenas, para que los negros sigan profundos
+const relleno = new THREE.DirectionalLight(0xb8c4d6, 0.6);
 relleno.position.set(4, 0.5, 2);
 escena.add(relleno);
 
@@ -166,7 +186,9 @@ escena.add(sombra);
 const controles = new OrbitControls(camara, renderer.domElement);
 controles.target.copy(objetivo);     // gira alrededor del lente
 controles.enableDamping = true;      // frena suave, como con inercia
-controles.dampingFactor = 0.08;
+controles.dampingFactor = 0.07;
+controles.rotateSpeed = 0.85;        // un poco más suave con el dedo
+controles.zoomSpeed = 0.9;
 controles.enablePan = false;
 controles.minDistance = 1.2;    // se puede acercar bastante al lente
 controles.maxDistance = 14;
