@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { crearRig } from './modelo-rig.js?v=5';
+import { crearRig } from './modelo-rig.js?v=6';
 
 const contenedor = document.getElementById('escena');
 const aviso = document.getElementById('aviso');
@@ -105,9 +105,13 @@ Promise.all([cargarSVG('../img/only.svg'), cargarSVG('../img/cave-neon.svg')])
   .catch(() => { /* si falla, la pantalla queda con el degradé */ });
 
 /* ---------- 4. El rig y su sombra ---------- */
-const { rig, piso, foco } = crearRig({ texturaPantalla });
+const { rig, piso, foco, centroLente } = crearRig({ texturaPantalla });
 escena.add(rig);
 rig.updateMatrixWorld(true);
+
+// El centro del giro: el centro del lente de la ZV-1
+const objetivo = centroLente.getWorldPosition(new THREE.Vector3());
+const medidaRig = new THREE.Box3().setFromObject(rig);
 
 /* La luz W140 prendida: una luz de verdad apenas delante del panel, blanca
    fría. Ilumina las partes del rig que tiene cerca y el piso de adelante. */
@@ -144,11 +148,11 @@ gs.addColorStop(1, 'rgba(0,0,0,0)');
 cs.fillStyle = gs;
 cs.fillRect(0, 0, 256, 256);
 const sombra = new THREE.Mesh(
-  new THREE.PlaneGeometry(3.6, 3.6),
+  new THREE.PlaneGeometry(4.4, 4.4),
   new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lienzoSombra), transparent: true, depthWrite: false })
 );
 sombra.rotation.x = -Math.PI / 2;
-sombra.position.y = piso - 0.01;
+sombra.position.set(objetivo.x, piso - 0.01, objetivo.z);   // centrada bajo el lente
 escena.add(sombra);
 
 /* ---------- 5. Girar con el dedo o el mouse ----------
@@ -160,10 +164,11 @@ escena.add(sombra);
    - autoRotate: gira solo. Cuando lo tocás se frena y a los 3 segundos
      de soltarlo vuelve a girar. */
 const controles = new OrbitControls(camara, renderer.domElement);
+controles.target.copy(objetivo);     // gira alrededor del lente
 controles.enableDamping = true;      // frena suave, como con inercia
 controles.dampingFactor = 0.08;
 controles.enablePan = false;
-controles.minDistance = 3.5;
+controles.minDistance = 1.2;    // se puede acercar bastante al lente
 controles.maxDistance = 14;
 controles.minPolarAngle = 0.08;             // casi desde arriba
 controles.maxPolarAngle = Math.PI * 0.86;   // y un poco desde abajo, sin darse vuelta
@@ -187,19 +192,35 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 /* ---------- 6. Tamaño de pantalla ----------
-   Calcula a qué distancia poner la cámara para que el rig entre entero
-   (3,6 de alto y 3,1 de ancho, contando que gira). En el celular parado
-   la pantalla es angosta, así que la cámara se aleja más. */
+   Como todo gira alrededor del lente (y no del medio del rig), medimos
+   hasta dónde llega el rig desde el lente: para arriba/abajo y para los
+   costados en cualquier giro. Con eso calculamos a qué distancia poner
+   la cámara para que entre entero. En el celular parado la pantalla es
+   angosta, así que la cámara se aleja más. */
+const esquinas = [];
+[medidaRig.min.x, medidaRig.max.x].forEach((x) => [medidaRig.min.z, medidaRig.max.z]
+  .forEach((z) => esquinas.push(Math.hypot(x - objetivo.x, z - objetivo.z))));
+const arribaDelLente = medidaRig.max.y - objetivo.y;   // del lente al monitor
+const abajoDelLente = objetivo.y - medidaRig.min.y;    // del lente al piso
+const anchoDesdeLente = Math.max(...esquinas) * 0.85;   // las esquinas de la caja casi nunca se ven
+
 function ajustarTamanio() {
   const w = contenedor.clientWidth, h = contenedor.clientHeight;
   renderer.setSize(w, h);
   camara.aspect = w / h;
   const tan = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
-  const distancia = Math.max(3.6, 3.1 / camara.aspect) / (2 * tan);
+  const necesario = Math.max((arribaDelLente + abajoDelLente) * 1.15, 2 * anchoDesdeLente / camara.aspect * 1.08);
+  const distancia = necesario / (2 * tan);
+  controles.maxDistance = Math.max(14, distancia * 1.3);
   if (!ajustarTamanio.listo) {
-    camara.position.set(-0.55, 0.32, 0.78).normalize().multiplyScalar(distancia);
+    camara.position.set(-0.55, 0.32, 0.78).normalize().multiplyScalar(distancia).add(objetivo);
     ajustarTamanio.listo = true;
   }
+  // El lente está abajo en el rig (arriba queda el monitor). Para que el rig
+  // se vea entero y centrado, corremos el "encuadre" hacia abajo: el lente
+  // queda más abajo en la pantalla, pero todo sigue girando alrededor de él.
+  const corrimiento = ((arribaDelLente - abajoDelLente) / 2) / necesario * h;
+  camara.setViewOffset(w, h, 0, -corrimiento, w, h);
   camara.updateProjectionMatrix();
 }
 window.addEventListener('resize', ajustarTamanio);

@@ -244,6 +244,12 @@ function crearZV1(mat) {
   zv1.add(cilindro(9, 2, mat.metalOscuro, -38, -8, -15.8, 'z'));
   zv1.add(cilindro(4, 2.4, mat.cuerpo, -38, -8, -16, 'z'));
 
+  // Punto invisible en el centro del lente: la escena gira alrededor de él
+  const centroLente = new THREE.Object3D();
+  centroLente.name = 'centroLente';
+  centroLente.position.set(lx, ly, 22);
+  zv1.add(centroLente);
+
   return zv1;
 }
 
@@ -470,5 +476,6 @@ export function crearRig({ texturaPantalla = null } = {}) {
   contenedor.scale.setScalar(0.01);
 
   const alto = (medida.max.y - medida.min.y) * 0.01;
-  return { rig: contenedor, alto, piso: -alto / 2, foco };
+  const centroLente = rig.getObjectByName('centroLente');
+  return { rig: contenedor, alto, piso: -alto / 2, foco, centroLente };
 }
