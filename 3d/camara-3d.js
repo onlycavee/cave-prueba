@@ -13,7 +13,11 @@
 */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { crearRig } from './modelo-rig.js?v=8';
+import { crearRig } from './modelo-rig.js?v=9';
+
+/* BRILLO general de la escena (como la exposición de una foto).
+   Más alto = más claro. Si lo ves oscuro o quemado, cambiá solo este número. */
+const BRILLO = 1.7;
 
 const contenedor = document.getElementById('escena');
 const aviso = document.getElementById('aviso');
@@ -31,7 +35,7 @@ try {
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;   // luces más de "cine"
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = BRILLO;
 contenedor.appendChild(renderer.domElement);
 
 /* ---------- 2. Escena, cámara virtual y luces ---------- */
@@ -61,13 +65,13 @@ function crearEstudio() {
 }
 const pmrem = new THREE.PMREMGenerator(renderer);
 escena.environment = pmrem.fromScene(crearEstudio(), 0.03).texture;
-escena.environmentIntensity = 1.0;
+escena.environmentIntensity = 2.0;
 
 // Cámara virtual: 30° de ángulo, como un tele corto (deforma poco)
 const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
 // Luz principal blanca, arriba y adelante a la izquierda
-const luzPrincipal = new THREE.DirectionalLight(0xfff4ea, 4.5);
+const luzPrincipal = new THREE.DirectionalLight(0xfff4ea, 7);
 luzPrincipal.position.set(-3, 4, 4);
 escena.add(luzPrincipal);
 
@@ -76,10 +80,14 @@ const contraluz = new THREE.DirectionalLight(0xE10600, 3);
 contraluz.position.set(3, 2, -4);
 escena.add(contraluz);
 
-// Relleno muy suave del otro lado: apenas, para que los negros sigan profundos
-const relleno = new THREE.DirectionalLight(0xb8c4d6, 0.6);
+// Relleno suave del otro lado, para que se lean las formas en la sombra
+const relleno = new THREE.DirectionalLight(0xb8c4d6, 1.8);
 relleno.position.set(4, 0.5, 2);
 escena.add(relleno);
+
+// Luz de ambiente muy suave (de arriba un poco más clara que de abajo),
+// para que ninguna parte del rig quede negro puro
+escena.add(new THREE.HemisphereLight(0xdfe4ee, 0x0b0b0b, 0.9));
 
 /* ---------- 3. Pantalla del monitor con el logo ----------
    Dibujamos el logo en un lienzo (canvas) y ese dibujo se usa como

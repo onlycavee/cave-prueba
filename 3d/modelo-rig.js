@@ -93,16 +93,16 @@ function crearMateriales() {
   return {
     // Cuerpo de la ZV-1: negro satinado, apenas texturado
     cuerpo: conRelieve(new THREE.MeshPhysicalMaterial({
-      color: 0x1d1d1f, roughness: 0.48, metalness: 0.2, clearcoat: 0.25, clearcoatRoughness: 0.5
+      color: 0x2a2a2d, roughness: 0.48, metalness: 0.2, clearcoat: 0.25, clearcoatRoughness: 0.5
     }), granoFino, 0.35),
     // Plástico mate (carcasas del monitor y de la luz)
-    plastico: conRelieve(new THREE.MeshStandardMaterial({ color: 0x1a1a1b, roughness: 0.62, metalness: 0.05 }), granoFino, 0.5),
+    plastico: conRelieve(new THREE.MeshStandardMaterial({ color: 0x28282a, roughness: 0.62, metalness: 0.05 }), granoFino, 0.5),
     // Goma: casi no refleja y tiene grano
-    goma: conRelieve(new THREE.MeshStandardMaterial({ color: 0x141415, roughness: 0.92, metalness: 0 }), granoGoma, 0.8),
+    goma: conRelieve(new THREE.MeshStandardMaterial({ color: 0x202022, roughness: 0.92, metalness: 0 }), granoGoma, 0.8),
     cuerpoBrillo: new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.25, metalness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
     pelo: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }),
     // Aluminio anodizado negro de la jaula, la manija y el grip
-    jaula: conRelieve(new THREE.MeshStandardMaterial({ color: 0x232326, roughness: 0.34, metalness: 0.85 }), mecanizado, 0.25),
+    jaula: conRelieve(new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: 0.34, metalness: 0.8 }), mecanizado, 0.25),
     // Metal de perillas, bolas y zapatas: un poco más claro y pulido
     metalOscuro: conRelieve(new THREE.MeshStandardMaterial({ color: 0x4a4a50, roughness: 0.22, metalness: 0.95 }), mecanizado, 0.15),
     agujero: new THREE.MeshStandardMaterial({ color: 0x030303, roughness: 1, metalness: 0 }),
@@ -119,7 +119,7 @@ function crearMateriales() {
       color: 0x000000, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
       emissive: 0x141312, emissiveIntensity: 1
     }),
-    bateria: conRelieve(new THREE.MeshStandardMaterial({ color: 0x202023, roughness: 0.55, metalness: 0.1 }), granoFino, 0.4),
+    bateria: conRelieve(new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.55, metalness: 0.1 }), granoFino, 0.4),
     // Panel de la luz prendido en blanco frío (~6500K, un blanco apenas azulado)
     ledFrio: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xE8F0FF, emissiveIntensity: 2.6, roughness: 0.3 }),
     oled: new THREE.MeshStandardMaterial({ color: 0x050505, emissive: 0x9fb4ff, emissiveIntensity: 0.6 })
