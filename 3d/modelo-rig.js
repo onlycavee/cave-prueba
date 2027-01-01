@@ -27,10 +27,10 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
    metalness = qué tan metálico se ve (refleja la luz como metal) */
 function crearMateriales() {
   return {
-    cuerpo: new THREE.MeshStandardMaterial({ color: 0x141415, roughness: 0.55, metalness: 0.15 }),
-    goma: new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.9, metalness: 0 }),
-    jaula: new THREE.MeshStandardMaterial({ color: 0x26262a, roughness: 0.32, metalness: 0.75 }),
-    metalOscuro: new THREE.MeshStandardMaterial({ color: 0x3a3a3e, roughness: 0.25, metalness: 0.9 }),
+    cuerpo: new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.5, metalness: 0.15 }),
+    goma: new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.9, metalness: 0 }),
+    jaula: new THREE.MeshStandardMaterial({ color: 0x404046, roughness: 0.35, metalness: 0.6 }),
+    metalOscuro: new THREE.MeshStandardMaterial({ color: 0x5a5a61, roughness: 0.28, metalness: 0.8 }),
     agujero: new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1, metalness: 0 }),
     vidrio: new THREE.MeshStandardMaterial({ color: 0x06070a, roughness: 0.04, metalness: 1 }),
     rojo: new THREE.MeshStandardMaterial({ color: 0xE10600, roughness: 0.4, metalness: 0.1 }),
@@ -39,7 +39,7 @@ function crearMateriales() {
       color: 0x050505, roughness: 0.15, metalness: 0.4,
       emissive: 0x1a1816, emissiveIntensity: 1
     }),
-    bateria: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.6, metalness: 0.2 })
+    bateria: new THREE.MeshStandardMaterial({ color: 0x2c2c30, roughness: 0.6, metalness: 0.2 })
   };
 }
 

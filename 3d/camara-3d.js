@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { crearRig } from './modelo-rig.js?v=1';
+import { crearRig } from './modelo-rig.js?v=2';
 
 const contenedor = document.getElementById('escena');
 const aviso = document.getElementById('aviso');
@@ -32,7 +32,7 @@ try {
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;   // luces más de "cine"
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.1;
 contenedor.appendChild(renderer.domElement);
 
 /* ---------- 2. Escena, cámara virtual y luces ---------- */
@@ -41,23 +41,23 @@ const escena = new THREE.Scene();
 // Un "cuarto" invisible que solo sirve para que los metales reflejen algo
 const pmrem = new THREE.PMREMGenerator(renderer);
 escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-escena.environmentIntensity = 0.45;
+escena.environmentIntensity = 1.0;
 
 // Cámara virtual: 30° de ángulo, como un tele corto (deforma poco)
 const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
 // Luz principal blanca, arriba y adelante a la izquierda
-const luzPrincipal = new THREE.DirectionalLight(0xfff4ea, 2.4);
+const luzPrincipal = new THREE.DirectionalLight(0xfff4ea, 6);
 luzPrincipal.position.set(-3, 4, 4);
 escena.add(luzPrincipal);
 
 // Contraluz roja desde atrás: dibuja el borde del rig sobre el negro
-const contraluz = new THREE.DirectionalLight(0xE10600, 3.2);
+const contraluz = new THREE.DirectionalLight(0xE10600, 4);
 contraluz.position.set(3, 2, -4);
 escena.add(contraluz);
 
 // Relleno muy suave del otro lado, para que las sombras no sean negro puro
-const relleno = new THREE.DirectionalLight(0xb8c4d6, 0.5);
+const relleno = new THREE.DirectionalLight(0xb8c4d6, 1.5);
 relleno.position.set(4, 0.5, 2);
 escena.add(relleno);
 
