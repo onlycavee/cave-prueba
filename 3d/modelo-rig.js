@@ -35,6 +35,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /* Inclinación del monitor respecto del piso (90 = derecho, parado) */
 export const INCLINACION_MONITOR = 75;
 
+/* ¿Usar tu escaneo de Scaniverse en vez de la ZV-1 en código?
+   Quedó apagado (false) porque no convenció; el archivo sigue en
+   modelos/zv1-escaneo.glb por si algún día reescaneás. true = prenderlo. */
+const USAR_ESCANEO = false;
+
 /* Dónde está el puente de la jaula (y la manija encima), en mm desde el centro */
 const X_PUENTE = 46;
 
@@ -268,7 +273,7 @@ function crearZV1(mat) {
   frente.add(caja(17, 44, 7, 3.4, mat.goma, -44.5, -4.5, 16.5));
 
   // Lente (centro un poco a la derecha y abajo del medio del cuerpo)
-  const lx = 9, ly = 0;          // medido en tu escaneo
+  const lx = 7.5, ly = -2.5;
   frente.add(cilindro(29, 2, mat.cuerpo, lx, ly, 16, 'z'));             // aro grande que sale del cuerpo
   const aro = new THREE.Mesh(
     new THREE.RingGeometry(20, 28.2, 96),
@@ -326,7 +331,7 @@ function crearZV1(mat) {
   // Punto invisible en el centro del lente: la escena gira alrededor de él
   const centroLente = new THREE.Object3D();
   centroLente.name = 'centroLente';
-  centroLente.position.set(lx, ly, 22.9);
+  centroLente.position.set(lx, ly, 22);
   zv1.add(centroLente);
 
   cargarEscaneoZV1(zv1, frente, mat);
@@ -341,6 +346,7 @@ function crearZV1(mat) {
    La parte de atrás del escaneo salió con agujeros (la pantalla negra se
    escanea mal), así que atrás siguen la pantalla y los botones en código. */
 function cargarEscaneoZV1(zv1, frente, mat) {
+  if (!USAR_ESCANEO) return;                          // apagado: se usa la cámara en código
   if (typeof document === 'undefined') return;        // en Node no se carga
   const url = new URL('./modelos/zv1-escaneo.glb?v=1', import.meta.url).href;
   new GLTFLoader().load(url, (gltf) => {
