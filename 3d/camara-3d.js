@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { crearRig } from './modelo-rig.js?v=2';
+import { crearRig } from './modelo-rig.js?v=3';
 
 const contenedor = document.getElementById('escena');
 const aviso = document.getElementById('aviso');
@@ -118,7 +118,7 @@ gs.addColorStop(1, 'rgba(0,0,0,0)');
 cs.fillStyle = gs;
 cs.fillRect(0, 0, 256, 256);
 const sombra = new THREE.Mesh(
-  new THREE.PlaneGeometry(3.2, 2.4),
+  new THREE.PlaneGeometry(3, 3),
   new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(lienzoSombra), transparent: true, depthWrite: false })
 );
 sombra.rotation.x = -Math.PI / 2;
@@ -161,14 +161,14 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
 /* ---------- 6. Tamaño de pantalla ----------
    Calcula a qué distancia poner la cámara para que el rig entre entero
-   (3 de alto y 2,3 de ancho, contando que gira). En el celular parado
+   (3,4 de alto y 2,5 de ancho, contando que gira). En el celular parado
    la pantalla es angosta, así que la cámara se aleja más. */
 function ajustarTamanio() {
   const w = contenedor.clientWidth, h = contenedor.clientHeight;
   renderer.setSize(w, h);
   camara.aspect = w / h;
   const tan = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
-  const distancia = Math.max(3.0, 2.3 / camara.aspect) / (2 * tan);
+  const distancia = Math.max(3.4, 2.5 / camara.aspect) / (2 * tan);
   if (!ajustarTamanio.listo) {
     camara.position.set(-0.55, 0.32, 0.78).normalize().multiplyScalar(distancia);
     ajustarTamanio.listo = true;

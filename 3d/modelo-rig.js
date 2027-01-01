@@ -18,9 +18,13 @@
   - Sony ZV-1: 106 x 60 x 44 mm (con el lente guardado).
   - Jaula SmallRig 2938 para ZV-1: 119 x 75 x 38 mm.
   - Feelworld F759: 175 x 130 x 18 mm, pantalla de 7" (16:10).
+  - Manija superior SmallRig 3765: 135 de largo, 74 de alto, 24,5 de ancho.
 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* Inclinación del monitor respecto del piso (90 = derecho, parado) */
+export const INCLINACION_MONITOR = 75;
 
 /* ---------- 1. Materiales: de qué "está hecha" cada parte ----------
    color = el color base · roughness = qué tan mate (1) o brillante (0)
@@ -139,27 +143,51 @@ function crearJaula(mat) {
   [-14, 14].forEach((z) => jaula.add(cilindro(2.4, 0.6, mat.agujero, -W / 2 - 0.1, 24, z, 'x')));
   [-14, 14].forEach((z) => jaula.add(cilindro(2.4, 0.6, mat.agujero, -W / 2 - 0.1, -24, z, 'x')));
 
-  // Zapata fría sobre el puente (donde se engancha la rótula del monitor)
-  const yTecho = yArriba + grosor / 2;
-  jaula.add(caja(22, 2.5, 20, 0.8, mat.metalOscuro, 2, yTecho + 1.25, 0));
-  jaula.add(caja(18, 2.5, 20, 0.8, mat.metalOscuro, 2, yTecho + 3.75, 0));
-
-  return { jaula, yTecho: yTecho + 5 };
+  // Arriba del puente se atornilla la manija (ver crearManija)
+  return { jaula, yTecho: yArriba + grosor / 2 };
 }
 
-/* ---------- 5. Rótula (ball head) entre la jaula y el monitor ---------- */
-function crearRotula(mat, yBase) {
-  const rotula = new THREE.Group();
-  rotula.name = 'Rótula';
-  rotula.add(cilindro(9, 8, mat.metalOscuro, 0, yBase + 4, 0));        // pie de zapata
-  rotula.add(cilindro(6.5, 8, mat.jaula, 0, yBase + 12, 0));          // cuello
-  const bola = new THREE.Mesh(new THREE.SphereGeometry(10, 40, 24), mat.metalOscuro);
-  bola.position.set(0, yBase + 22, 0);
-  rotula.add(bola);
-  rotula.add(cilindro(6, 8, mat.jaula, 0, yBase + 33, 0));            // vástago
-  rotula.add(cilindro(13, 4, mat.metalOscuro, 0, yBase + 39, 0));     // platito con rosca
-  rotula.add(cilindro(14.5, 1.5, mat.rojo, 0, yBase + 36.6, 0));      // perilla roja (detalle)
-  return { rotula, yArriba: yBase + 41 };
+/* ---------- 5. Manija superior SmallRig 3765 ----------
+   Tiene forma de L dada vuelta: un bloque alto atrás, una pata que baja
+   y se atornilla a la jaula con la perilla, y la barra de arriba que
+   sale hacia adelante (por encima del lente). Está dibujada con la parte
+   de atrás en z = 0 y la barra yendo hacia +Z. */
+function crearManija(mat) {
+  const manija = new THREE.Group();
+  manija.name = 'Manija SmallRig 3765';
+  const ancho = 24.5, alto = 74.3, largo = 135;
+
+  manija.add(caja(ancho, 6, 44, 2, mat.jaula, 0, 3, 22));             // pata que apoya en la jaula
+  manija.add(caja(ancho, alto - 4, 24, 3, mat.jaula, 0, (alto - 4) / 2 + 2, 12)); // bloque de atrás
+  manija.add(caja(ancho, 17, largo, 3, mat.jaula, 0, alto - 8.5, largo / 2));     // barra de arriba
+  manija.add(caja(20, 5, 88, 2, mat.goma, 0, alto - 19, 80));         // goma donde va la mano
+
+  // Perilla moleteada que la ajusta a la jaula
+  manija.add(cilindro(9, 9, mat.metalOscuro, 0, 10.5, 34));
+
+  // Ranuras de los costados y agujeros de rosca de arriba
+  [-1, 1].forEach((lado) => {
+    manija.add(caja(0.8, 6, 80, 1, mat.agujero, lado * (ancho / 2 + 0.05), alto - 8.5, 82));
+    manija.add(cilindro(4.5, 0.8, mat.agujero, lado * (ancho / 2 + 0.05), 48, 12, 'x'));
+  });
+  for (let k = 0; k < 6; k++) {
+    manija.add(cilindro(2.6, 0.6, mat.agujero, 0, alto + 0.05, 48 + k * 14));
+  }
+  return { manija, alto };
+}
+
+/* Soporte chico que une la manija con el monitor: zapata, bola y platito */
+function crearSoporteMonitor(mat) {
+  const soporte = new THREE.Group();
+  soporte.add(caja(18, 4, 18, 1, mat.metalOscuro, 0, 2, 0));
+  soporte.add(cilindro(6, 6, mat.jaula, 0, 7, 0));
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(8, 32, 20), mat.metalOscuro);
+  bola.position.y = 17;
+  soporte.add(bola);
+  soporte.add(cilindro(11, 1.5, mat.rojo, 0, 12.5, 0));              // perilla roja (detalle)
+  soporte.add(cilindro(5, 6, mat.jaula, 0, 26, 0));
+  soporte.add(cilindro(12, 3, mat.metalOscuro, 0, 30.5, 0));
+  return { soporte, alto: 32 };
 }
 
 /* ---------- 6. El monitor Feelworld F759 ----------
@@ -212,12 +240,24 @@ export function crearRig({ texturaPantalla = null } = {}) {
   const { jaula, yTecho } = crearJaula(mat);
   rig.add(jaula);
 
-  const { rotula, yArriba } = crearRotula(mat, yTecho);
-  rotula.position.x = 2;      // la rótula está sobre la zapata del puente
-  rig.add(rotula);
+  // La manija se atornilla arriba de la jaula, con la barra hacia adelante
+  const { manija, alto: altoManija } = crearManija(mat);
+  const zManija = -22;                       // dónde queda la parte de atrás de la manija
+  manija.position.set(2, yTecho, zManija);
+  rig.add(manija);
 
-  const monitor = crearMonitor(mat, yArriba, texturaPantalla);
-  monitor.position.x = 2;
+  // El soporte va arriba de la barra, cerca del bloque de atrás
+  const { soporte, alto: altoSoporte } = crearSoporteMonitor(mat);
+  const zSoporte = zManija + 30;
+  soporte.position.set(2, yTecho + altoManija, zSoporte);
+  rig.add(soporte);
+
+  // El monitor va arriba del soporte, INCLINADO: 75° respecto del piso,
+  // o sea, tirado 15° hacia atrás para que la pantalla mire un poco
+  // hacia arriba, a tus ojos. Se gira desde su borde de abajo.
+  const monitor = crearMonitor(mat, 0, texturaPantalla);
+  monitor.position.set(2, yTecho + altoManija + altoSoporte, zSoporte);
+  monitor.rotation.x = THREE.MathUtils.degToRad(90 - INCLINACION_MONITOR);
   rig.add(monitor);
 
   // Centrar: medimos la caja que ocupa todo y lo movemos al medio
