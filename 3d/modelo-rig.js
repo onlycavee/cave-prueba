@@ -56,7 +56,9 @@ function mapaRelieve(grano, fuerza, semilla, repetir) {
   const alto = new Float32Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const fx = x / N * g, fy = y / N * g, x0 = Math.floor(fx), y0 = Math.floor(fy);
-    const tx = fx - x0, ty = fy - y0, v = (a, b) => red[((b % g) * g) + (a % g)];
+    // mezcla suave entre puntitos vecinos (así no se notan cuadraditos)
+    const sx = fx - x0, sy = fy - y0, tx = sx * sx * (3 - 2 * sx), ty = sy * sy * (3 - 2 * sy);
+    const v = (a, b) => red[((b % g) * g) + (a % g)];
     alto[y * N + x] = (v(x0, y0) * (1 - tx) + v(x0 + 1, y0) * tx) * (1 - ty)
                     + (v(x0, y0 + 1) * (1 - tx) + v(x0 + 1, y0 + 1) * tx) * ty;
   }
@@ -82,7 +84,7 @@ function mapaRelieve(grano, fuerza, semilla, repetir) {
 
 function crearMateriales() {
   const granoFino = mapaRelieve(2, 1.2, 11, 3);        // plástico y pintura de la cámara
-  const granoGoma = mapaRelieve(5, 3.5, 23, 3);        // goma de los agarres
+  const granoGoma = mapaRelieve(5, 2.2, 23, 3);        // goma de los agarres
   const mecanizado = mapaRelieve(1.2, 0.5, 37, 4);     // aluminio anodizado
   const conRelieve = (m, mapa, escala) => {
     if (mapa) { m.normalMap = mapa; m.normalScale.set(escala, escala); }
