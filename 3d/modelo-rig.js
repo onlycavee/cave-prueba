@@ -30,6 +30,7 @@
 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* Inclinación del monitor respecto del piso (90 = derecho, parado) */
 export const INCLINACION_MONITOR = 75;
@@ -253,30 +254,36 @@ function crearZV1(mat) {
   const zv1 = new THREE.Group();
   zv1.name = 'ZV-1';
 
+  // "frente" = la cámara armada con formas. Se ve mientras carga el
+  // escaneo, y queda de repuesto si el escaneo no carga.
+  const frente = new THREE.Group();
+  frente.name = 'ZV-1 en código';
+  zv1.add(frente);
+
   // Cuerpo: 106 de ancho, 60 de alto, 30 de profundidad (sin lente),
   // con las esquinas bien redondeadas como la real
-  zv1.add(caja(105.5, 60, 30, 8, mat.cuerpo));
+  frente.add(caja(105.5, 60, 30, 8, mat.cuerpo));
 
   // Agarre vertical en relieve, a la izquierda mirando de frente
-  zv1.add(caja(17, 44, 7, 3.4, mat.goma, -44.5, -4.5, 16.5));
+  frente.add(caja(17, 44, 7, 3.4, mat.goma, -44.5, -4.5, 16.5));
 
   // Lente (centro un poco a la derecha y abajo del medio del cuerpo)
-  const lx = 7.5, ly = -2.5;
-  zv1.add(cilindro(29, 2, mat.cuerpo, lx, ly, 16, 'z'));             // aro grande que sale del cuerpo
+  const lx = 9, ly = 0;          // medido en tu escaneo
+  frente.add(cilindro(29, 2, mat.cuerpo, lx, ly, 16, 'z'));             // aro grande que sale del cuerpo
   const aro = new THREE.Mesh(
     new THREE.RingGeometry(20, 28.2, 96),
     new THREE.MeshStandardMaterial({ color: 0xffffff, map: texturaAroLente(), roughness: 0.45, metalness: 0.2 })
   );
   if (!aro.material.map) aro.material.color.set(0x0d0d0e);
   aro.position.set(lx, ly, 17.05);
-  zv1.add(aro);                                                      // cara del aro con el texto
-  zv1.add(cilindro(20, 5, mat.cuerpoBrillo, lx, ly, 19.5, 'z'));     // tubo interno
-  zv1.add(cilindro(17.6, 0.8, mat.metalOscuro, lx, ly, 22.1, 'z'));  // borde del vidrio
-  zv1.add(cilindro(17, 0.6, mat.vidrio, lx, ly, 22.3, 'z'));         // vidrio
-  zv1.add(caja(22, 18, 0.4, 3, mat.agujero, lx, ly + 0.5, 22.6));    // ventana oscura del lente
+  frente.add(aro);                                                      // cara del aro con el texto
+  frente.add(cilindro(20, 5, mat.cuerpoBrillo, lx, ly, 19.5, 'z'));     // tubo interno
+  frente.add(cilindro(17.6, 0.8, mat.metalOscuro, lx, ly, 22.1, 'z'));  // borde del vidrio
+  frente.add(cilindro(17, 0.6, mat.vidrio, lx, ly, 22.3, 'z'));         // vidrio
+  frente.add(caja(22, 18, 0.4, 3, mat.agujero, lx, ly + 0.5, 22.6));    // ventana oscura del lente
 
   // Luz piloto (tally), arriba a la izquierda del lente
-  zv1.add(cilindro(1.4, 1, mat.luzRoja, -16, 24, 15.3, 'z'));
+  frente.add(cilindro(1.4, 1, mat.luzRoja, -16, 24, 15.3, 'z'));
 
   // Tu marca, donde la cámara tiene su logo (arriba a la derecha)
   const texMarca = texturaMarca();
@@ -284,20 +291,20 @@ function crearZV1(mat) {
     const marca = new THREE.Mesh(new THREE.PlaneGeometry(18, 4.5),
       new THREE.MeshStandardMaterial({ map: texMarca, transparent: true, metalness: 0.7, roughness: 0.3 }));
     marca.position.set(38, 22, 15.05);
-    zv1.add(marca);
+    frente.add(marca);
   }
 
   // Arriba: palanca de zoom con disparador (adelante a la izquierda),
   // botón rojo de grabar y encendido atrás, y el deadcat en el centro
-  zv1.add(cilindro(7.5, 2.2, mat.metalOscuro, -33, 31, 6));         // palanca de zoom
-  zv1.add(caja(4, 2.5, 3, 0.8, mat.metalOscuro, -33, 31.4, 14));    // pestañita de la palanca
-  zv1.add(cilindro(5, 3.4, mat.cuerpo, -33, 31.6, 6));              // disparador
-  zv1.add(cilindro(4.2, 2.4, mat.cuerpoBrillo, -41, 31.2, -7));     // botón de grabar (MOVIE)
+  frente.add(cilindro(7.5, 2.2, mat.metalOscuro, -33, 31, 6));         // palanca de zoom
+  frente.add(caja(4, 2.5, 3, 0.8, mat.metalOscuro, -33, 31.4, 14));    // pestañita de la palanca
+  frente.add(cilindro(5, 3.4, mat.cuerpo, -33, 31.6, 6));              // disparador
+  frente.add(cilindro(4.2, 2.4, mat.cuerpoBrillo, -41, 31.2, -7));     // botón de grabar (MOVIE)
   const anilloRec = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.45, 8, 40), mat.rojo);
   anilloRec.rotation.x = Math.PI / 2;
   anilloRec.position.set(-41, 32.3, -7);
-  zv1.add(anilloRec);                                                // aro rojo del botón
-  zv1.add(cilindro(3, 1.6, mat.metalOscuro, -28, 30.6, -8));        // encendido
+  frente.add(anilloRec);                                                // aro rojo del botón
+  frente.add(cilindro(3, 1.6, mat.metalOscuro, -28, 30.6, -8));        // encendido
   const deadcat = crearDeadcat(mat);
   deadcat.position.set(5, 36, 0);
   zv1.add(deadcat);
@@ -319,10 +326,48 @@ function crearZV1(mat) {
   // Punto invisible en el centro del lente: la escena gira alrededor de él
   const centroLente = new THREE.Object3D();
   centroLente.name = 'centroLente';
-  centroLente.position.set(lx, ly, 22);
+  centroLente.position.set(lx, ly, 22.9);
   zv1.add(centroLente);
 
+  cargarEscaneoZV1(zv1, frente, mat);
   return zv1;
+}
+
+/* ---------- 3b. Tu escaneo de la ZV-1 (Scaniverse) ----------
+   El archivo modelos/zv1-escaneo.glb es tu escaneo, recortado: le saqué la
+   mesa y todo lo que no era la cámara, lo enderecé y lo pasé a milímetros
+   con el frente del lente en el mismo lugar que la cámara en código.
+   Cuando termina de cargar, reemplaza al frente hecho con formas.
+   La parte de atrás del escaneo salió con agujeros (la pantalla negra se
+   escanea mal), así que atrás siguen la pantalla y los botones en código. */
+function cargarEscaneoZV1(zv1, frente, mat) {
+  if (typeof document === 'undefined') return;        // en Node no se carga
+  const url = new URL('./modelos/zv1-escaneo.glb?v=1', import.meta.url).href;
+  new GLTFLoader().load(url, (gltf) => {
+    const escaneo = gltf.scene;
+    escaneo.name = 'ZV-1 escaneada';
+    escaneo.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material.roughness = 0.5;         // la cámara real es negro satinado
+      o.material.metalness = 0.1;
+      if (o.material.map) o.material.map.anisotropy = 4;
+    });
+    zv1.add(escaneo);
+    frente.visible = false;
+
+    // Tapa de atrás para cerrar los agujeros del escaneo
+    zv1.add(caja(104, 58, 6, 5, mat.cuerpo, 0, 0, -16.5));
+
+    // Tu marca CAVE sobre el lugar del logo, con un fondo negro que lo tapa
+    zv1.add(caja(19, 5.6, 0.6, 0.5, mat.cuerpo, 40, 24, 7.7));
+    const texMarca = texturaMarca();
+    if (texMarca) {
+      const marca = new THREE.Mesh(new THREE.PlaneGeometry(17, 4.25),
+        new THREE.MeshStandardMaterial({ map: texMarca, transparent: true, metalness: 0.7, roughness: 0.3 }));
+      marca.position.set(40, 24, 8.05);
+      zv1.add(marca);
+    }
+  }, undefined, () => { /* si falla, queda la cámara en código */ });
 }
 
 /* ---------- 4. La jaula SmallRig 2938 ----------

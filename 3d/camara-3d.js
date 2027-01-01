@@ -13,7 +13,7 @@
 */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { crearRig } from './modelo-rig.js?v=9';
+import { crearRig } from './modelo-rig.js?v=10';
 
 /* BRILLO general de la escena (como la exposición de una foto).
    Más alto = más claro. Si lo ves oscuro o quemado, cambiá solo este número. */
