@@ -456,6 +456,9 @@ body.is-switching .flow-meta { opacity: 0; }
   .nav::-webkit-scrollbar { display: none; }
   .nav a { white-space: nowrap; flex: none; }
   .nav .lang { flex: none; }
+  /* el botón ES / EN queda siempre a la vista, arriba a la derecha */
+  .nav .lang { position: absolute; top: 22px; right: var(--pad); }
+  .nav { padding-right: 24px; }
 }
 
 /* --- Etiqueta "EJEMPLO" y cajas de ejemplo --- */
