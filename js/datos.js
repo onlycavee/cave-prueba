@@ -57,24 +57,40 @@ const PROYECTOS = [
    La biblioteca grande (archivo.html). Para sumar un video, copiá una línea
    y cambiá los datos. No hace falta tocar nada más.
    - cat: "vfx" (ONLY VFX) o "direc" (ONLY DIREC)
-   - kind: tipo de trabajo: "videoclip", "short" (cortometraje),
-           "experiment" (experimento) o "composition" (composición)
+   - kind: tipo de trabajo: "videoclip", "live" (en vivo), "short" (cortometraje),
+           "experiment" (experimento), "composition" (composición) o null (no se muestra)
    - year: año de publicación
    - id: el código de YouTube. Con null es un lugar de ejemplo sin video.
    - poster: miniatura propia o null para usar la de YouTube
-   Los primeros 4 son los proyectos principales (también viven en el archivo). */
+   Se cargó de tus dos listas de YouTube. Los años salen de la fecha de publicación. */
 const ARCHIVO = [
-  { cat: 'direc', kind: 'videoclip', title: 'Vos y yo',         artist: 'Pabloxo',   year: 2026, id: 'UGH3Nxazzm8', poster: null },
-  { cat: 'direc', kind: 'videoclip', title: 'En una nube',      artist: 'Lulo',      year: 2026, id: 'JN15MiaXdDw', poster: null },
-  { cat: 'direc', kind: 'videoclip', title: 'Right Now',        artist: 'Kid Bauta', year: 2026, id: 'OsHs_JMSTTw', poster: null },
-  { cat: 'vfx',   kind: 'videoclip', title: 'Aunq me lo jures', artist: 'Mach',      year: 2026, id: 'VorlF8QOR10', poster: null },
+  // ONLY DIREC: lista "Portfolio Filmmaking" de tu YouTube + Right Now (no está en la lista)
+  { cat: 'direc', kind: 'videoclip', artist: 'Kid Bauta',      title: 'Right Now',                     year: 2026, id: 'OsHs_JMSTTw', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'SAREZ',          title: 'Una mas',                       year: 2026, id: 'eu29eNQ8Sxw', poster: null },
+  { cat: 'direc', kind: null,        artist: 'Kid Bauta',      title: 'En Liverpool Club',             year: 2026, id: 'KryvUfhlVIM', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Kid Bauta ft. Manso', title: '360',                      year: 2026, id: 'bn56MesfP0A', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Lulo',           title: 'Hasta q me mate un fan',        year: 2026, id: 'Qahr3_TsE3g', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Lulo',           title: 'Mas pronto que tarde',          year: 2026, id: '_FFLfk51A-E', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Lulo',           title: 'Sin ganas de seguir en detox',  year: 2026, id: 'jMulahB0oqU', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Lulo',           title: 'No me expliques nada',          year: 2026, id: '0IoI24xATTA', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Lulo',           title: 'En una nube',                   year: 2026, id: 'JN15MiaXdDw', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Pabloxo',        title: 'Vos y yo',                      year: 2026, id: 'UGH3Nxazzm8', poster: null },
+  { cat: 'direc', kind: 'live',      artist: 'Pabloxo',        title: 'En Uniclub (backstage + show)', year: 2026, id: 'uVa0tTgNZz4', poster: null },
+  { cat: 'direc', kind: 'videoclip', artist: 'Soowney & Lulo', title: 'Sharapova',                     year: 2026, id: 'mtnPeMYt8k8', poster: null },
 
-  // EJEMPLOS: reemplazalos por tus videos (o borralos)
-  { cat: 'vfx',   kind: 'composition', title: 'Ejemplo VFX 1',   artist: '', year: null, id: null, poster: null, ejemplo: true },
-  { cat: 'vfx',   kind: 'experiment',  title: 'Ejemplo VFX 2',   artist: '', year: null, id: null, poster: null, ejemplo: true },
-  { cat: 'vfx',   kind: 'experiment',  title: 'Ejemplo VFX 3',   artist: '', year: null, id: null, poster: null, ejemplo: true },
-  { cat: 'direc', kind: 'short',       title: 'Ejemplo DIREC 1', artist: '', year: null, id: null, poster: null, ejemplo: true },
-  { cat: 'direc', kind: 'videoclip',   title: 'Ejemplo DIREC 2', artist: '', year: null, id: null, poster: null, ejemplo: true }
+  // ONLY VFX: lista "Portfolio Cave (Videoclips)" de tu YouTube
+  { cat: 'vfx', kind: 'videoclip', artist: 'Mach',               title: 'Aunq me lo jures',        year: 2026, id: 'VorlF8QOR10', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Mach',               title: 'Plata timba y fierros',   year: 2025, id: 'axIk4D68Z-o', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Manso, 1millonusd',  title: 'La cuarta',               year: 2026, id: 'uBmfCnK52AU', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Manso, br47no',      title: 'Background',              year: 2025, id: 'tqT_a58zs0U', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Manso ft. Clúster',  title: 'Fetti',                   year: 2025, id: 'zCOobKeodOE', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Manso',              title: 'Mi pe y mi main',         year: 2025, id: 'KY9jdKiB8YM', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Manso',              title: 'F1',                      year: 2025, id: 'crRqonPjR-I', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Kid Bauta',          title: 'Como si valieras algo',   year: 2026, id: 'kiYr9k7H29E', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'SAREZ',              title: 'Mami',                    year: 2026, id: 't6QA1n1g13Y', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'SAREZ',              title: 'Chico lindo chico sucio', year: 2026, id: 'mr-qNGDv2CU', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Soowney',            title: 'Noche loca',              year: 2026, id: '6o_LYkYA4tc', poster: null },
+  { cat: 'vfx', kind: 'videoclip', artist: 'Dreiko Estrada',     title: 'Dranker (Duro)',          year: 2026, id: '-FHv3F7cLEE', poster: null }
 ];
 
 /* ---------- 3. ANTES / DESPUÉS ----------

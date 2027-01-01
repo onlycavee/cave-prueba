@@ -18,7 +18,7 @@
   let ultimoFoco = null;    // para devolver el foco al cerrar (teclado)
 
   const nombreCat = (cat) => cat === 'vfx' ? 'ONLY VFX' : 'ONLY DIREC';
-  const lineaMeta = (v) => [v.year, i18n.t('kind.' + v.kind), nombreCat(v.cat)].filter(Boolean).join(' · ');
+  const lineaMeta = (v) => [v.year, v.kind ? i18n.t('kind.' + v.kind) : null, nombreCat(v.cat)].filter(Boolean).join(' · ');
 
   // --- La grilla ---
   function armar() {
